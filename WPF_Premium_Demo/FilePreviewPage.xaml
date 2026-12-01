@@ -13,12 +13,24 @@
                     BorderThickness="1" CornerRadius="10" Padding="24" Margin="0,0,0,24">
                 <StackPanel>
                     <DockPanel Margin="0,0,0,12">
-                        <TextBlock Text="Kéo thả hoặc chọn tệp để xem trước" VerticalAlignment="Center"
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                            <Button x:Name="DemoEnglishAudioButton"
+                                    Content="Nghe thử Tiếng Anh (Sub Offline)"
+                                    Click="DemoEnglishAudioButton_Click"
+                                    Style="{StaticResource ButtonPrimary}"
+                                    Margin="0,0,8,0" />
+                            <Button x:Name="BrowseButton" Content="Chọn tệp" Click="BrowseButton_Click"
+                                    Style="{StaticResource ButtonOutline}" />
+                        </StackPanel>
+                        <TextBlock Text="Kéo thả hoặc chọn tệp để xem trước (Âm thanh tự động tạo phụ đề offline EN/ZH)" VerticalAlignment="Center"
+                                   Margin="0,0,12,0" TextTrimming="CharacterEllipsis"
                                    Foreground="{DynamicResource MutedForegroundBrush}" />
-                        <Button x:Name="BrowseButton" Content="Chọn tệp" Click="BrowseButton_Click"
-                                Style="{StaticResource ButtonOutline}" DockPanel.Dock="Right" />
                     </DockPanel>
                     <premium:FilePreviewControl x:Name="FilePreview" MinHeight="440" />
+                    <TextBlock x:Name="OfflineModelStatusText"
+                               FontSize="12"
+                               Margin="0,10,0,0"
+                               Foreground="{DynamicResource MutedForegroundBrush}" />
                 </StackPanel>
             </Border>
 

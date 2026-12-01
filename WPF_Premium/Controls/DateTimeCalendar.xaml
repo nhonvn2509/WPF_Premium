@@ -65,7 +65,7 @@
                             <controls:ComboBoxControl x:Name="HourPicker"
                                                       Width="72"
                                                       MinWidth="0"
-                                                      Height="32"
+                                                      Height="28"
                                                       SearchEnabled="False"
                                                       Placeholder="giờ" />
                             <TextBlock Text=":"
@@ -74,7 +74,7 @@
                             <controls:ComboBoxControl x:Name="MinutePicker"
                                                       Width="72"
                                                       MinWidth="0"
-                                                      Height="32"
+                                                      Height="28"
                                                       SearchEnabled="False"
                                                       Placeholder="phút" />
                         </StackPanel>

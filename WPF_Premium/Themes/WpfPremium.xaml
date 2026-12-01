@@ -8,50 +8,50 @@
         <ResourceDictionary Source="/WPF_Premium.Core;component/Themes/WpfPremiumAvalonDock.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
-    <SolidColorBrush x:Key="BackgroundBrush" Color="#FFF8FAFC" />
-    <SolidColorBrush x:Key="ForegroundBrush" Color="#FF0F172A" />
+    <SolidColorBrush x:Key="BackgroundBrush" Color="#FFF8F9FC" />
+    <SolidColorBrush x:Key="ForegroundBrush" Color="#FF0A0B0F" />
     <SolidColorBrush x:Key="CardBrush" Color="#FFFFFFFF" />
     <SolidColorBrush x:Key="PopoverBrush" Color="#FFFFFFFF" />
-    <SolidColorBrush x:Key="MutedBrush" Color="#FFF1F5F9" />
-    <SolidColorBrush x:Key="MutedForegroundBrush" Color="#FF64748B" />
-    <SolidColorBrush x:Key="BorderBrush" Color="#FFE2E8F0" />
+    <SolidColorBrush x:Key="MutedBrush" Color="#FFF1F3F8" />
+    <SolidColorBrush x:Key="MutedForegroundBrush" Color="#FF646B7D" />
+    <SolidColorBrush x:Key="BorderBrush" Color="#FFE2E6EF" />
     <SolidColorBrush x:Key="InputBrush" Color="#FFFFFFFF" />
-    <SolidColorBrush x:Key="PrimaryBrush" Color="#FF4F46E5" />
+    <SolidColorBrush x:Key="PrimaryBrush" Color="#FF5B6BFF" />
     <SolidColorBrush x:Key="PrimaryForegroundBrush" Color="#FFFFFFFF" />
-    <SolidColorBrush x:Key="SecondaryBrush" Color="#FFEEF2FF" />
-    <SolidColorBrush x:Key="SecondaryForegroundBrush" Color="#FF3730A3" />
-    <SolidColorBrush x:Key="DestructiveBrush" Color="#FFDC2626" />
+    <SolidColorBrush x:Key="SecondaryBrush" Color="#FFEEF0FF" />
+    <SolidColorBrush x:Key="SecondaryForegroundBrush" Color="#FF3743B8" />
+    <SolidColorBrush x:Key="DestructiveBrush" Color="#FFE11D48" />
     <SolidColorBrush x:Key="DestructiveForegroundBrush" Color="#FFFFFFFF" />
     <SolidColorBrush x:Key="SuccessBrush" Color="#FF16A34A" />
     <SolidColorBrush x:Key="SuccessForegroundBrush" Color="#FFFFFFFF" />
-    <SolidColorBrush x:Key="InfoBrush" Color="#FF2563EB" />
+    <SolidColorBrush x:Key="InfoBrush" Color="#FF0891B2" />
     <SolidColorBrush x:Key="InfoForegroundBrush" Color="#FFFFFFFF" />
     <SolidColorBrush x:Key="WarningBrush" Color="#FFD97706" />
     <SolidColorBrush x:Key="WarningForegroundBrush" Color="#FFFFFFFF" />
-    <SolidColorBrush x:Key="FocusBrush" Color="#FF6366F1" />
-    <SolidColorBrush x:Key="TraceActiveBrush" Color="#FF4F46E5" />
-    <SolidColorBrush x:Key="SelectedTabBrush" Color="#FFEEF2FF" />
+    <SolidColorBrush x:Key="FocusBrush" Color="#FF5B6BFF" />
+    <SolidColorBrush x:Key="TraceActiveBrush" Color="#FF5B6BFF" />
+    <SolidColorBrush x:Key="SelectedTabBrush" Color="#FFEEF0FF" />
 
-    <!-- Semantic Soft-Tinted Surfaces (Light) -->
-    <SolidColorBrush x:Key="InfoSoftBrush" Color="#FFEFF6FF" />
-    <SolidColorBrush x:Key="InfoBorderBrush" Color="#FFBFDBFE" />
-    <SolidColorBrush x:Key="InfoForegroundSoftBrush" Color="#FF1E40AF" />
+    <!-- Semantic Soft-Tinted Surfaces (Halo Light) -->
+    <SolidColorBrush x:Key="InfoSoftBrush" Color="#FFECFEFF" />
+    <SolidColorBrush x:Key="InfoBorderBrush" Color="#FFA5F3FC" />
+    <SolidColorBrush x:Key="InfoForegroundSoftBrush" Color="#FF0E7490" />
     <SolidColorBrush x:Key="SuccessSoftBrush" Color="#FFF0FDF4" />
     <SolidColorBrush x:Key="SuccessBorderBrush" Color="#FFBBF7D0" />
-    <SolidColorBrush x:Key="SuccessForegroundSoftBrush" Color="#FF166534" />
+    <SolidColorBrush x:Key="SuccessForegroundSoftBrush" Color="#FF15803D" />
     <SolidColorBrush x:Key="WarningSoftBrush" Color="#FFFFFBEB" />
     <SolidColorBrush x:Key="WarningBorderBrush" Color="#FFFDE68A" />
-    <SolidColorBrush x:Key="WarningForegroundSoftBrush" Color="#FF92400E" />
-    <SolidColorBrush x:Key="DestructiveSoftBrush" Color="#FFFEF2F2" />
-    <SolidColorBrush x:Key="DestructiveBorderBrush" Color="#FFFECACA" />
-    <SolidColorBrush x:Key="DestructiveForegroundSoftBrush" Color="#FF991B1B" />
+    <SolidColorBrush x:Key="WarningForegroundSoftBrush" Color="#FFB45309" />
+    <SolidColorBrush x:Key="DestructiveSoftBrush" Color="#FFFFF1F2" />
+    <SolidColorBrush x:Key="DestructiveBorderBrush" Color="#FFFECDD3" />
+    <SolidColorBrush x:Key="DestructiveForegroundSoftBrush" Color="#FFBE123C" />
 
-    <SolidColorBrush x:Key="ChartColor1Brush" Color="#FF4F46E5" />
-    <SolidColorBrush x:Key="ChartColor2Brush" Color="#FF0EA5E9" />
-    <SolidColorBrush x:Key="ChartColor3Brush" Color="#FF10B981" />
-    <SolidColorBrush x:Key="ChartColor4Brush" Color="#FFF59E0B" />
-    <SolidColorBrush x:Key="ChartColor5Brush" Color="#FFEF4444" />
-    <SolidColorBrush x:Key="ChartColor6Brush" Color="#FF8B5CF6" />
+    <SolidColorBrush x:Key="ChartColor1Brush" Color="#FF5B6BFF" />
+    <SolidColorBrush x:Key="ChartColor2Brush" Color="#FF0891B2" />
+    <SolidColorBrush x:Key="ChartColor3Brush" Color="#FF16A34A" />
+    <SolidColorBrush x:Key="ChartColor4Brush" Color="#FFD97706" />
+    <SolidColorBrush x:Key="ChartColor5Brush" Color="#FFE11D48" />
+    <SolidColorBrush x:Key="ChartColor6Brush" Color="#FF818CF8" />
     <SolidColorBrush x:Key="ChartColor7Brush" Color="#FF06B6D4" />
     <SolidColorBrush x:Key="ChartColor8Brush" Color="#FFEC4899" />
     <SolidColorBrush x:Key="ChartColor9Brush" Color="#FFF97316" />
@@ -66,8 +66,8 @@
     <sys:Double x:Key="WpfPremium.Heading1FontSize">26</sys:Double>
     <sys:Double x:Key="WpfPremium.Heading2FontSize">22</sys:Double>
     <sys:Double x:Key="WpfPremium.Heading3FontSize">18</sys:Double>
-    <sys:Double x:Key="WpfPremium.ControlMinHeight">32</sys:Double>
-    <Thickness x:Key="WpfPremium.ControlPadding">10,5</Thickness>
+    <sys:Double x:Key="WpfPremium.ControlMinHeight">28</sys:Double>
+    <Thickness x:Key="WpfPremium.ControlPadding">8,4</Thickness>
     <CornerRadius x:Key="WpfPremium.ControlCornerRadius">6</CornerRadius>
     <CornerRadius x:Key="WpfPremium.SplitButtonMainCornerRadius">6,0,0,6</CornerRadius>
     <CornerRadius x:Key="WpfPremium.SplitButtonArrowCornerRadius">0,6,6,0</CornerRadius>
@@ -78,7 +78,7 @@
     <CornerRadius x:Key="WpfPremium.SwitchCornerRadius">11</CornerRadius>
     <sys:Double x:Key="WpfPremium.SwitchThumbSize">16</sys:Double>
     <sys:Double x:Key="WpfPremium.TableRowHeight">34</sys:Double>
-    <CornerRadius x:Key="WpfPremium.SurfaceCornerRadius">10</CornerRadius>
+    <CornerRadius x:Key="WpfPremium.SurfaceCornerRadius">12</CornerRadius>
     <Thickness x:Key="WpfPremium.ControlBorderThickness">1</Thickness>
     <Thickness x:Key="WpfPremium.SurfaceBorderThickness">1</Thickness>
     <FontWeight x:Key="WpfPremium.FontWeight">Normal</FontWeight>
@@ -378,6 +378,7 @@
         <Setter Property="BorderThickness" Value="{DynamicResource WpfPremium.ControlBorderThickness}" />
         <Setter Property="Padding" Value="{DynamicResource WpfPremium.ControlPadding}" />
         <Setter Property="MinHeight" Value="{DynamicResource WpfPremium.ControlMinHeight}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="FontFamily" Value="{DynamicResource WpfPremium.FontFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource WpfPremium.FontSize}" />
         <Setter Property="FontWeight" Value="{DynamicResource WpfPremium.FontWeight}" />
@@ -527,6 +528,7 @@
         <Setter Property="BorderThickness" Value="{DynamicResource WpfPremium.ControlBorderThickness}" />
         <Setter Property="Padding" Value="{DynamicResource WpfPremium.ControlPadding}" />
         <Setter Property="MinHeight" Value="{DynamicResource WpfPremium.ControlMinHeight}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="FontFamily" Value="{DynamicResource WpfPremium.FontFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource WpfPremium.FontSize}" />
         <Setter Property="CaretBrush" Value="{DynamicResource ForegroundBrush}" />
@@ -543,11 +545,12 @@
                                         ClipToBounds="True">
                         <Grid>
                             <ScrollViewer x:Name="PART_ContentHost"
-                                          Margin="{TemplateBinding Padding}"
                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                             <TextBlock x:Name="PlaceholderText"
                                        Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
                                        Margin="{TemplateBinding Padding}"
+                                       Padding="2,0,2,0"
+                                       HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                        VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                        Foreground="{DynamicResource MutedForegroundBrush}"
                                        IsHitTestVisible="False" Visibility="Collapsed" />
@@ -601,6 +604,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
         <Setter Property="Padding" Value="{DynamicResource WpfPremium.ControlPadding}" />
         <Setter Property="MinHeight" Value="{DynamicResource WpfPremium.ControlMinHeight}" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="FontFamily" Value="{DynamicResource WpfPremium.FontFamily}" />
         <Setter Property="FontSize" Value="{DynamicResource WpfPremium.FontSize}" />
     </Style>
@@ -618,6 +622,8 @@
                                       VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                         <TextBlock x:Name="PlaceholderText"
                                    Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"
+                                   Padding="2,0,2,0"
+                                   HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                    VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
                                    Foreground="{DynamicResource MutedForegroundBrush}"
                                    IsHitTestVisible="False"
@@ -659,7 +665,6 @@
                             ClipToBounds="True">
                         <Grid>
                             <ScrollViewer x:Name="PART_ContentHost"
-                                          Margin="{TemplateBinding Padding}"
                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
                             <Border x:Name="FocusOverlay"
                                     BorderBrush="{DynamicResource FocusBrush}"
@@ -686,7 +691,7 @@
         <Setter Property="AcceptsReturn" Value="True" />
         <Setter Property="TextWrapping" Value="Wrap" />
         <Setter Property="VerticalScrollBarVisibility" Value="Auto" />
-        <Setter Property="MinHeight" Value="96" />
+        <Setter Property="MinHeight" Value="76" />
         <Setter Property="VerticalContentAlignment" Value="Top" />
     </Style>
 
@@ -895,6 +900,8 @@
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
         <Setter Property="BorderThickness" Value="{DynamicResource WpfPremium.ControlBorderThickness}" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
         <Setter Property="Padding" Value="10,7" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
@@ -910,41 +917,15 @@
                         <Border.RenderTransform>
                             <ScaleTransform ScaleX="1" ScaleY="1" />
                         </Border.RenderTransform>
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="*" />
-                            </Grid.ColumnDefinitions>
-                            <iconPacks:PackIconMaterial x:Name="ToggleOnIcon"
-                                                        Kind="Check"
-                                                        Width="{DynamicResource WpfPremium.IconSize}"
-                                                        Height="{DynamicResource WpfPremium.IconSize}"
-                                                        Foreground="{DynamicResource PrimaryForegroundBrush}"
-                                                        Margin="0,0,6,0"
-                                                        VerticalAlignment="Center"
-                                                        Visibility="Collapsed" />
-                            <iconPacks:PackIconMaterial x:Name="ToggleOffIcon"
-                                                        Kind="Close"
-                                                        Width="{DynamicResource WpfPremium.IconSize}"
-                                                        Height="{DynamicResource WpfPremium.IconSize}"
-                                                        Foreground="{DynamicResource MutedForegroundBrush}"
-                                                        Margin="0,0,6,0"
-                                                        VerticalAlignment="Center"
-                                                        Visibility="Visible" />
-                            <ContentPresenter Grid.Column="1"
-                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
-                                              Margin="{TemplateBinding Padding}"
-                                              RecognizesAccessKey="True"
-                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
-                        </Grid>
+                        <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                          RecognizesAccessKey="True"
+                                          SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="ToggleBorder" Property="Background" Value="{DynamicResource SecondaryBrush}" />
                             <Setter TargetName="ToggleBorder" Property="BorderBrush" Value="{DynamicResource ForegroundBrush}" />
-                            <Setter TargetName="ToggleOnIcon" Property="Visibility" Value="Visible" />
-                            <Setter TargetName="ToggleOffIcon" Property="Visibility" Value="Collapsed" />
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
                             <Setter TargetName="ToggleBorder" Property="Background" Value="{DynamicResource MutedBrush}" />

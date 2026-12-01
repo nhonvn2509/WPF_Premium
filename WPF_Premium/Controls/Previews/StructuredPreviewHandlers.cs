@@ -89,7 +89,8 @@ internal static class StructuredPreviewHandlers
 {
     private static readonly HashSet<string> ArchiveExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".zip", ".rar", ".7z", ".tar", ".gz", ".bz2", ".xz", ".zst"
+        ".zip", ".rar", ".7z", ".tar", ".gz", ".tgz", ".bz2", ".tbz2", ".xz", ".txz", ".zst", ".tzst", ".lzma",
+        ".jar", ".war", ".ear", ".apk", ".aab", ".ipa", ".nupkg", ".vsix", ".whl", ".xpi", ".cbz", ".cbr", ".cb7", ".cbt"
     };
 
     public static IEnumerable<IFilePreviewHandler> CreateAll()
@@ -105,7 +106,22 @@ internal static class StructuredPreviewHandlers
             (ctx, fallback) => RichPreviewHelpers.CreateEmailPreview(ctx.FilePath, fallback));
 
         yield return new StructuredPreviewHandler(
-            ctx => ctx.Extension == ".md",
+            ctx => ctx.Extension is ".epub" or ".fb2",
+            "Sách điện tử",
+            (ctx, fallback) => RichPreviewExtendedHelpers.CreateEbookPreview(ctx.FilePath, ctx.Extension, fallback));
+
+        yield return new StructuredPreviewHandler(
+            ctx => ctx.Extension is ".ttf" or ".otf" or ".ttc",
+            "Phông chữ",
+            (ctx, fallback) => RichPreviewExtendedHelpers.CreateFontPreview(ctx.FilePath, fallback));
+
+        yield return new StructuredPreviewHandler(
+            ctx => ctx.Extension is ".cer" or ".crt" or ".der" or ".pem",
+            "Chứng chỉ",
+            (ctx, fallback) => RichPreviewExtendedHelpers.CreateCertificatePreview(ctx.FilePath, fallback));
+
+        yield return new StructuredPreviewHandler(
+            ctx => ctx.Extension is ".md" or ".markdown" or ".mdown" or ".mkd",
             "Markdown",
             (ctx, fallback) => RichPreviewHelpers.CreateMarkdownPreview(ctx.FilePath, fallback));
 
@@ -115,7 +131,7 @@ internal static class StructuredPreviewHandlers
             (ctx, fallback) => RichPreviewHelpers.CreateSpreadsheetPreview(ctx.FilePath, ctx.Extension, fallback));
 
         yield return new StructuredPreviewHandler(
-            ctx => ctx.Extension is ".html" or ".htm" or ".mht" or ".mhtml",
+            ctx => ctx.Extension is ".html" or ".htm" or ".xhtml" or ".mht" or ".mhtml",
             "Web",
             (ctx, fallback) => RichPreviewHelpers.CreateWebPreview(ctx.FilePath, fallback));
     }

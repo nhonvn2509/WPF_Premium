@@ -28,8 +28,10 @@ public partial class FormattedInputControl : UserControl
     private static void OnPlaceholderChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         var control = (FormattedInputControl)d;
-        control.PlaceholderText.Text = (string)e.NewValue;
-        control.UpdatePlaceholder();
+        if (control.PART_Input is not null)
+        {
+            control.PART_Input.Tag = (string)e.NewValue;
+        }
     }
     private static void OnValueChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) => ((FormattedInputControl)d).RefreshFromValue();
 
@@ -147,5 +149,5 @@ public partial class FormattedInputControl : UserControl
         if (raw != Value) SetCurrentValue(ValueProperty, raw);
         UpdatePlaceholder();
     }
-    private void UpdatePlaceholder() => PlaceholderText.Visibility = string.IsNullOrEmpty(PART_Input?.Text) ? Visibility.Visible : Visibility.Collapsed;
+    private void UpdatePlaceholder() { }
 }

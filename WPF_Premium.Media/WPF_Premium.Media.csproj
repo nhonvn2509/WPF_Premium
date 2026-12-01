@@ -4,7 +4,10 @@
     <PackageReference Include="Markdig" Version="1.6.0" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
     <PackageReference Include="MimeKit" Version="4.18.2" />
+    <PackageReference Include="NAudio" Version="3.3.0" />
     <PackageReference Include="SharpCompress" Version="1.0.0" />
+    <PackageReference Include="Whisper.net" Version="1.9.1" />
+    <PackageReference Include="Whisper.net.Runtime" Version="1.9.1" />
     <ProjectReference Include="..\WPF_Premium.Core\WPF_Premium.Core.csproj" />
     <ProjectReference Include="..\WPF_Premium.Documents\WPF_Premium.Documents.csproj" />
     <Compile Include="..\WPF_Premium\Controls\FilePreviewControl.xaml.cs" Link="Controls\FilePreviewControl.xaml.cs" />
@@ -13,6 +16,7 @@
     <Compile Include="..\WPF_Premium\Controls\OfficePreviewFlowDocumentRenderer.cs" Link="Controls\OfficePreviewFlowDocumentRenderer.cs" />
     <Compile Include="..\WPF_Premium\Controls\PdfDocumentPreviewControl.xaml.cs" Link="Controls\PdfDocumentPreviewControl.xaml.cs" />
     <Compile Include="..\WPF_Premium\Controls\RichPreviewHelpers.cs" Link="Controls\RichPreviewHelpers.cs" />
+    <Compile Include="..\WPF_Premium\Controls\RichPreviewExtendedHelpers.cs" Link="Controls\RichPreviewExtendedHelpers.cs" />
     <Compile Include="..\WPF_Premium\Controls\Previews\PreviewContracts.cs" Link="Controls\Previews\PreviewContracts.cs" />
     <Compile Include="..\WPF_Premium\Controls\Previews\ImagePreviewHandler.cs" Link="Controls\Previews\ImagePreviewHandler.cs" />
     <Compile Include="..\WPF_Premium\Controls\Previews\AudioPreviewHandler.cs" Link="Controls\Previews\AudioPreviewHandler.cs" />
@@ -20,6 +24,11 @@
     <Compile Include="..\WPF_Premium\Controls\Previews\DocumentPreviewHandler.cs" Link="Controls\Previews\DocumentPreviewHandler.cs" />
     <Compile Include="..\WPF_Premium\Controls\Previews\StructuredPreviewHandlers.cs" Link="Controls\Previews\StructuredPreviewHandlers.cs" />
     <Compile Include="..\WPF_Premium\Controls\Previews\TextPreviewHandler.cs" Link="Controls\Previews\TextPreviewHandler.cs" />
+    <Compile Include="Subtitles\SubtitleSegment.cs" />
+    <Compile Include="Subtitles\OfflineAudioSubtitleService.cs" />
+    <Content Include="Models\ggml-small-q5_1.bin">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Page Include="..\WPF_Premium\Controls\FilePreviewControl.xaml" Link="Controls\FilePreviewControl.xaml" />
     <Page Include="..\WPF_Premium\Controls\NotepadTextViewer.xaml" Link="Controls\NotepadTextViewer.xaml" />
     <Page Include="..\WPF_Premium\Controls\PdfDocumentPreviewControl.xaml" Link="Controls\PdfDocumentPreviewControl.xaml" />

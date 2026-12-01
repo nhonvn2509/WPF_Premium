@@ -1,4 +1,7 @@
+using System.Collections.ObjectModel;
 using System.Globalization;
+using System.IO;
+using System.Text;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -8,6 +11,8 @@ using System.Windows.Media;
 using System.Windows.Shapes;
 using System.Windows.Threading;
 using MahApps.Metro.IconPacks;
+using Microsoft.Win32;
+using WPF_Premium.Subtitles;
 
 namespace WPF_Premium.Controls.Previews;
 
@@ -15,11 +20,13 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
 {
     private static readonly HashSet<string> AudioExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".8svx", ".aac", ".ac3", ".aiff", ".amb", ".amr", ".au", ".avr", ".caf", ".cdda", ".cvs", ".cvsd",
-        ".cvu", ".dts", ".dvms", ".fap", ".flac", ".fssd", ".gsrt", ".hcom", ".htk", ".ima", ".ircam",
-        ".m4a", ".m4b", ".m4r", ".maud", ".mid", ".midi", ".mp2", ".mp3", ".nist", ".oga", ".ogg", ".opus",
-        ".paf", ".pcm", ".prc", ".pvf", ".ra", ".sd2", ".sln", ".smp", ".snd", ".sndr", ".sndt", ".sou",
-        ".sph", ".spx", ".tta", ".txw", ".vms", ".voc", ".vox", ".w64", ".wav", ".wma", ".wv", ".wve"
+        ".3ga", ".8svx", ".aac", ".ac3", ".aif", ".aiff", ".alac", ".amb", ".amr", ".ape", ".au", ".avr", ".awb",
+        ".caf", ".cdda", ".cvs", ".cvsd", ".cvu", ".ds2", ".dss", ".dts", ".dvms", ".fap", ".flac", ".fssd",
+        ".gsm", ".gsrt", ".hcom", ".htk", ".ima", ".ircam", ".it", ".m4a", ".m4b", ".m4r", ".maud", ".mid",
+        ".midi", ".mka", ".mod", ".mp1", ".mp2", ".mp3", ".mpc", ".mpga", ".nist", ".ofr", ".ofs", ".oga",
+        ".ogg", ".opus", ".paf", ".pcm", ".prc", ".pvf", ".qcp", ".ra", ".s3m", ".sd2", ".sln", ".smp",
+        ".snd", ".sndr", ".sndt", ".sou", ".sph", ".spx", ".tak", ".tta", ".txw", ".vms", ".voc", ".vox",
+        ".w64", ".wav", ".weba", ".wma", ".wv", ".wve", ".xm"
     };
 
     public bool CanHandle(PreviewContext context) =>
@@ -39,6 +46,7 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
         private readonly MediaPlayer? _wpfPlayer;
         private LibVLCSharp.Shared.MediaPlayer? _vlcPlayer;
         private LibVLCSharp.Shared.Media? _vlcMedia;
+        private CancellationTokenSource? _subtitleCts;
         private bool _disposed;
         private bool _updatingSeek;
 
@@ -47,6 +55,7 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
         public AudioPreviewSession(string path, string extension, IPreviewHost host)
         {
             _root.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+            _root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             _root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             _root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
@@ -396,6 +405,292 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
             speedCombo.SelectedIndex = 2;
             speedCombo.SelectionChanged += (_, _) => { if (speedCombo.SelectedItem is string s && double.TryParse(s.TrimEnd('x'), CultureInfo.InvariantCulture, out var rate)) { if (_wpfPlayer is not null) _wpfPlayer.SpeedRatio = rate; _vlcPlayer?.SetRate((float)rate); } };
 
+            var subtitleSegments = new ObservableCollection<SubtitleSegment>();
+            SubtitleSegment? activeSubtitle = null;
+
+            var subtitleBannerText = new TextBlock
+            {
+                Text = "Chưa có phụ đề. Nhấn \"Tạo sub\" để nhận diện offline (EN / ZH).",
+                FontSize = 15,
+                FontWeight = FontWeights.SemiBold,
+                TextAlignment = TextAlignment.Center,
+                TextWrapping = TextWrapping.Wrap,
+                Foreground = Brushes.White
+            };
+            AutomationProperties.SetAutomationId(subtitleBannerText, "AudioSubtitleBannerText");
+
+            var subtitleBanner = new Border
+            {
+                Background = new SolidColorBrush(Color.FromRgb(20, 24, 33)),
+                BorderBrush = new SolidColorBrush(Color.FromRgb(48, 56, 72)),
+                BorderThickness = new Thickness(1),
+                CornerRadius = new CornerRadius(6),
+                Padding = new Thickness(14, 10, 14, 10),
+                Margin = new Thickness(0, 0, 0, 8),
+                Child = subtitleBannerText
+            };
+            AutomationProperties.SetAutomationId(subtitleBanner, "AudioSubtitleBanner");
+
+            var subtitleList = new ListBox
+            {
+                ItemsSource = subtitleSegments,
+                MaxHeight = 135,
+                Background = Brushes.Transparent,
+                BorderThickness = new Thickness(0),
+                Visibility = Visibility.Collapsed
+            };
+            AutomationProperties.SetAutomationId(subtitleList, "AudioSubtitleList");
+
+            var segmentFactory = new FrameworkElementFactory(typeof(DockPanel));
+            segmentFactory.SetValue(FrameworkElement.MarginProperty, new Thickness(2));
+            var timeFactory = new FrameworkElementFactory(typeof(TextBlock));
+            timeFactory.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding(nameof(SubtitleSegment.TimeRangeDisplay)));
+            timeFactory.SetValue(TextBlock.FontSizeProperty, 11.5);
+            timeFactory.SetValue(FrameworkElement.MarginProperty, new Thickness(0, 1, 10, 0));
+            timeFactory.SetResourceReference(TextBlock.ForegroundProperty, "MutedForegroundBrush");
+            timeFactory.SetValue(DockPanel.DockProperty, Dock.Left);
+            var textFactory = new FrameworkElementFactory(typeof(TextBlock));
+            textFactory.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding(nameof(SubtitleSegment.Text)));
+            textFactory.SetValue(TextBlock.TextWrappingProperty, TextWrapping.Wrap);
+            textFactory.SetValue(TextBlock.FontSizeProperty, 13.0);
+            segmentFactory.AppendChild(timeFactory);
+            segmentFactory.AppendChild(textFactory);
+            subtitleList.ItemTemplate = new DataTemplate { VisualTree = segmentFactory };
+
+            var subtitleStatusText = new TextBlock
+            {
+                Text = string.Empty,
+                FontSize = 12,
+                VerticalAlignment = VerticalAlignment.Center,
+                Foreground = host.TryFindBrush("MutedForegroundBrush") ?? Brushes.Gray
+            };
+            AutomationProperties.SetAutomationId(subtitleStatusText, "AudioSubtitleStatusText");
+
+            var subtitlePanel = new Border
+            {
+                Margin = new Thickness(0, 8, 0, 0),
+                Padding = new Thickness(12),
+                CornerRadius = new CornerRadius(6),
+                BorderThickness = new Thickness(1),
+                Background = host.TryFindBrush("CardBrush") ?? Brushes.Transparent,
+                BorderBrush = host.TryFindBrush("BorderBrush") ?? Brushes.Gray,
+                Visibility = Visibility.Collapsed
+            };
+
+            var subtitleContainer = new StackPanel();
+            var subtitleHeader = new DockPanel { Margin = new Thickness(0, 0, 0, 8) };
+            var subtitleTitle = new TextBlock
+            {
+                Text = "Phụ đề offline (EN / ZH)",
+                FontWeight = FontWeights.SemiBold,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+            DockPanel.SetDock(subtitleTitle, Dock.Left);
+            DockPanel.SetDock(subtitleStatusText, Dock.Right);
+            subtitleHeader.Children.Add(subtitleTitle);
+            subtitleHeader.Children.Add(subtitleStatusText);
+            subtitleContainer.Children.Add(subtitleHeader);
+            subtitleContainer.Children.Add(subtitleBanner);
+            subtitleContainer.Children.Add(subtitleList);
+            subtitlePanel.Child = subtitleContainer;
+
+            void UpdateActiveSubtitle(TimeSpan pos)
+            {
+                if (subtitleSegments.Count == 0) return;
+                SubtitleSegment? match = null;
+                foreach (var seg in subtitleSegments)
+                {
+                    if (pos >= seg.Start && pos <= seg.End) { match = seg; break; }
+                }
+                if (ReferenceEquals(match, activeSubtitle)) return;
+                activeSubtitle = match;
+                if (match is not null)
+                {
+                    subtitleBannerText.Text = match.Text;
+                    subtitleList.SelectedItem = match;
+                    subtitleList.ScrollIntoView(match);
+                }
+                else
+                {
+                    subtitleBannerText.Text = "…";
+                }
+            }
+
+            subtitleList.SelectionChanged += (_, _) =>
+            {
+                if (subtitleList.SelectedItem is SubtitleSegment seg && !ReferenceEquals(seg, activeSubtitle) && !isMidi)
+                {
+                    SeekToPosition(seg.Start);
+                    if (!isAudioPlaying)
+                    {
+                        if (useVlcAudio) _vlcPlayer?.Play(); else _wpfPlayer?.Play();
+                        SetPlaying(true);
+                    }
+                }
+            };
+
+            var subtitleLangCombo = new ComboBox
+            {
+                Width = 136,
+                Height = 27,
+                Margin = new Thickness(8, 0, 0, 0),
+                VerticalAlignment = VerticalAlignment.Center,
+                ToolTip = "Ngôn ngữ nhận diện phụ đề offline",
+                IsEnabled = !isMidi
+            };
+            subtitleLangCombo.Items.Add(new ComboBoxItem { Content = "Tự động (EN/ZH)", Tag = "auto" });
+            subtitleLangCombo.Items.Add(new ComboBoxItem { Content = "Tiếng Anh (EN)", Tag = "en" });
+            subtitleLangCombo.Items.Add(new ComboBoxItem { Content = "Tiếng Trung (ZH)", Tag = "zh" });
+            subtitleLangCombo.SelectedIndex = 0;
+            AutomationProperties.SetAutomationId(subtitleLangCombo, "AudioSubtitleLanguageCombo");
+
+            var generateSubButton = new Button
+            {
+                Content = "Tạo sub",
+                Style = outlineStyle,
+                Margin = new Thickness(6, 0, 0, 0),
+                Padding = new Thickness(10, 3, 10, 3),
+                ToolTip = "Nhận diện giọng nói hoàn toàn offline bằng Whisper",
+                IsEnabled = !isMidi
+            };
+            AutomationProperties.SetAutomationId(generateSubButton, "AudioSubtitleGenerateButton");
+
+            var subtitleToggle = new ToggleButton
+            {
+                Content = "Phụ đề",
+                Style = host.TryFindStyle("Toggle"),
+                IsChecked = false,
+                Margin = new Thickness(6, 0, 0, 0),
+                Padding = new Thickness(8, 3, 8, 3),
+                ToolTip = "Bật để hiện phụ đề và giải mã giọng nói offline",
+                IsEnabled = !isMidi
+            };
+            AutomationProperties.SetAutomationId(subtitleToggle, "AudioSubtitleToggle");
+
+            var exportSrtButton = new Button
+            {
+                Content = "Lưu .srt",
+                Style = outlineStyle,
+                Margin = new Thickness(6, 0, 0, 0),
+                Padding = new Thickness(8, 3, 8, 3),
+                ToolTip = "Xuất phụ đề ra tệp .srt",
+                IsEnabled = false
+            };
+            AutomationProperties.SetAutomationId(exportSrtButton, "AudioSubtitleExportButton");
+
+            exportSrtButton.Click += (_, _) =>
+            {
+                if (subtitleSegments.Count == 0) return;
+                var dlg = new SaveFileDialog
+                {
+                    Filter = "SubRip Subtitle (*.srt)|*.srt",
+                    FileName = System.IO.Path.GetFileNameWithoutExtension(path) + ".srt",
+                    InitialDirectory = System.IO.Path.GetDirectoryName(path) ?? string.Empty
+                };
+                if (dlg.ShowDialog() == true)
+                {
+                    File.WriteAllText(dlg.FileName, SubtitleSegment.ToSrt(subtitleSegments), Encoding.UTF8);
+                    subtitleStatusText.Text = $"Đã lưu {System.IO.Path.GetFileName(dlg.FileName)}";
+                }
+            };
+
+            var isGeneratingSubtitles = false;
+            async Task RunSubtitleGenerationAsync()
+            {
+                if (isMidi || _disposed) return;
+                if (isGeneratingSubtitles) { _subtitleCts?.Cancel(); return; }
+
+                _subtitleCts?.Cancel();
+                _subtitleCts?.Dispose();
+                _subtitleCts = new CancellationTokenSource();
+                var ct = _subtitleCts.Token;
+
+                var langTag = (subtitleLangCombo.SelectedItem as ComboBoxItem)?.Tag as string ?? "auto";
+                isGeneratingSubtitles = true;
+                generateSubButton.Content = "Hủy sub";
+                exportSrtButton.IsEnabled = false;
+                subtitleSegments.Clear();
+                activeSubtitle = null;
+                subtitleList.Visibility = Visibility.Collapsed;
+                subtitleBannerText.Text = "Đang giải mã âm thanh & nhận diện offline…";
+                subtitleStatusText.Text = "Đang xử lý…";
+
+                var segProgress = new Progress<SubtitleSegment>(seg =>
+                {
+                    if (_disposed || ct.IsCancellationRequested) return;
+                    subtitleSegments.Add(seg);
+                    subtitleList.Visibility = Visibility.Visible;
+                    exportSrtButton.IsEnabled = true;
+                    UpdateActiveSubtitle(GetPosition());
+                });
+
+                var pctProgress = new Progress<int>(pct =>
+                {
+                    if (_disposed || ct.IsCancellationRequested) return;
+                    subtitleStatusText.Text = $"Đang nhận diện… {pct}%";
+                });
+
+                try
+                {
+                    var all = await OfflineAudioSubtitleService.TranscribeAsync(path, langTag, null, segProgress, pctProgress, ct);
+                    if (!_disposed && !ct.IsCancellationRequested)
+                    {
+                        subtitleStatusText.Text = all.Count > 0 ? $"{all.Count} đoạn (offline)" : "Không phát hiện lời nói";
+                        if (all.Count == 0) subtitleBannerText.Text = "Không phát hiện lời nói trong tệp âm thanh này.";
+                        else UpdateActiveSubtitle(GetPosition());
+                    }
+                }
+                catch (OperationCanceledException)
+                {
+                    if (!_disposed) subtitleStatusText.Text = "Đã hủy";
+                }
+                catch (Exception ex)
+                {
+                    if (!_disposed) { subtitleStatusText.Text = "Lỗi nhận diện"; subtitleBannerText.Text = ex.Message; }
+                }
+                finally
+                {
+                    isGeneratingSubtitles = false;
+                    if (!_disposed) generateSubButton.Content = "Tạo sub";
+                }
+            }
+
+            generateSubButton.Click += async (_, _) =>
+            {
+                if (!isMidi)
+                {
+                    subtitlePanel.Visibility = Visibility.Visible;
+                    subtitleToggle.IsChecked = true;
+                }
+                await RunSubtitleGenerationAsync();
+            };
+
+            subtitleToggle.Checked += async (_, _) =>
+            {
+                if (isMidi) return;
+                subtitlePanel.Visibility = Visibility.Visible;
+                if (subtitleSegments.Count == 0 && !isGeneratingSubtitles)
+                {
+                    var sidecarSrt = OfflineAudioSubtitleService.GetSidecarSrtPath(path);
+                    if (File.Exists(sidecarSrt))
+                    {
+                        foreach (var seg in SubtitleSegment.ParseSrt(File.ReadAllText(sidecarSrt, Encoding.UTF8)))
+                            subtitleSegments.Add(seg);
+                        if (subtitleSegments.Count > 0)
+                        {
+                            subtitleList.Visibility = Visibility.Visible;
+                            exportSrtButton.IsEnabled = true;
+                            subtitleStatusText.Text = $"{subtitleSegments.Count} đoạn (từ .srt)";
+                            UpdateActiveSubtitle(GetPosition());
+                            return;
+                        }
+                    }
+
+                    await RunSubtitleGenerationAsync();
+                }
+            };
+            subtitleToggle.Unchecked += (_, _) => subtitlePanel.Visibility = Visibility.Collapsed;
+
             _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
             _timer.Tick += (_, _) =>
             {
@@ -414,14 +709,16 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
                 playbackTime.Text = totalDuration > TimeSpan.Zero ? $"{pos:mm\\:ss} / {totalDuration:mm\\:ss}" : pos.ToString(@"mm\:ss");
                 _updatingSeek = false;
                 UpdateOverlays();
+                UpdateActiveSubtitle(pos);
             };
             _timer.Start();
 
             var controls = new WrapPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 12, 0, 0) };
-            foreach (UIElement el in new UIElement[] { play, stop, skipBack, skipForward, seek, playbackTime, muteBtn, volume, speedCombo, rangeSelectToggle, loopRangeToggle, clearRangeButton, rangeText })
+            foreach (UIElement el in new UIElement[] { play, stop, skipBack, skipForward, seek, playbackTime, muteBtn, volume, speedCombo, rangeSelectToggle, loopRangeToggle, clearRangeButton, rangeText, subtitleLangCombo, generateSubButton, subtitleToggle, exportSrtButton })
                 controls.Children.Add(el);
             Grid.SetRow(controls, 1); _root.Children.Add(controls);
             Grid.SetRow(audioStatus, 2); _root.Children.Add(audioStatus);
+            Grid.SetRow(subtitlePanel, 3); _root.Children.Add(subtitlePanel);
 
             if (_wpfPlayer is not null) _wpfPlayer.Open(new Uri(path));
             else if (useVlcAudio)
@@ -452,6 +749,9 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
         public void Dispose()
         {
             _disposed = true;
+            _subtitleCts?.Cancel();
+            _subtitleCts?.Dispose();
+            _subtitleCts = null;
             _timer.Stop();
             _wpfPlayer?.Close();
             _vlcPlayer?.Stop();

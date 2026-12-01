@@ -4,7 +4,7 @@
              xmlns:controls="clr-namespace:WPF_Premium.Controls"
              xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
              MinWidth="180"
-             Height="34">
+             Height="28">
     <Grid>
         <ToggleButton x:Name="MultiSelectToggle"
                       IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource AncestorType={x:Type controls:MultiSelectControl}}, Mode=TwoWay}"

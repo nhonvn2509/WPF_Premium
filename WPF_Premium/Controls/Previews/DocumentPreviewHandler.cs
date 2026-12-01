@@ -10,12 +10,14 @@ internal sealed class DocumentPreviewHandler : IFilePreviewHandler
 {
     private static readonly HashSet<string> OfficeExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".docx", ".docm", ".dot", ".dotx", ".xlsx", ".xlsm", ".pptx", ".pptm",
+        ".docx", ".docm", ".dot", ".dotx", ".dotm", ".xlsx", ".xlsm", ".pptx", ".pptm",
+        ".ppsx", ".ppsm", ".potx", ".potm",
         ".doc", ".xls", ".ppt", ".odt", ".ott", ".ods", ".ots", ".odp", ".otp", ".rtf"
     };
 
     public bool CanHandle(PreviewContext context) =>
         (context.Extension == ".pdf" && IsValidPdfHeader(context.FilePath)) ||
+        context.Extension is ".xps" or ".oxps" ||
         OfficeExtensions.Contains(context.Extension);
 
     public IPreviewSession CreateSession(PreviewContext context, IPreviewHost host)
@@ -61,6 +63,12 @@ internal sealed class DocumentPreviewHandler : IFilePreviewHandler
                 return;
             }
 
+            if (extension is ".xps" or ".oxps")
+            {
+                LoadXps();
+                return;
+            }
+
             if (PreviewPasswordDetector.IsEncryptedOfficeFile(path, extension))
             {
                 host.SetStatusText("Có mật khẩu");
@@ -75,6 +83,25 @@ internal sealed class DocumentPreviewHandler : IFilePreviewHandler
             }
 
             ShowOfficeFallback();
+        }
+
+        private void LoadXps()
+        {
+            try
+            {
+                using var xpsDoc = new System.Windows.Xps.Packaging.XpsDocument(path, FileAccess.Read);
+                var viewer = new DocumentViewer
+                {
+                    Document = xpsDoc.GetFixedDocumentSequence()
+                };
+                _container.Children.Clear();
+                _container.Children.Add(viewer);
+                host.SetStatusText("XPS");
+            }
+            catch (Exception ex)
+            {
+                host.ShowMessage($"Không thể mở tài liệu XPS: {ex.Message}");
+            }
         }
 
         private void LoadPdf(string pdfPath, string engineLabel)

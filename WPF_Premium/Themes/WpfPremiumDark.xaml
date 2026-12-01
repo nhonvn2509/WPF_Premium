@@ -4,54 +4,55 @@
         <ResourceDictionary Source="/WPF_Premium;component/Themes/WpfPremium.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
-    <SolidColorBrush x:Key="BackgroundBrush" Color="#FF0B0F19" />
-    <SolidColorBrush x:Key="ForegroundBrush" Color="#FFF8FAFC" />
-    <SolidColorBrush x:Key="CardBrush" Color="#FF111827" />
-    <SolidColorBrush x:Key="PopoverBrush" Color="#FF1A2234" />
-    <SolidColorBrush x:Key="MutedBrush" Color="#FF1E293B" />
-    <SolidColorBrush x:Key="MutedForegroundBrush" Color="#FF94A3B8" />
-    <SolidColorBrush x:Key="BorderBrush" Color="#FF263145" />
-    <SolidColorBrush x:Key="InputBrush" Color="#FF0F172A" />
-    <SolidColorBrush x:Key="PrimaryBrush" Color="#FF6366F1" />
+    <!-- Halo Dark Design System Palette -->
+    <SolidColorBrush x:Key="BackgroundBrush" Color="#FF0A0B0F" />
+    <SolidColorBrush x:Key="ForegroundBrush" Color="#FFF2F4F8" />
+    <SolidColorBrush x:Key="CardBrush" Color="#FF14151C" />
+    <SolidColorBrush x:Key="PopoverBrush" Color="#FF181A22" />
+    <SolidColorBrush x:Key="MutedBrush" Color="#FF1E2029" />
+    <SolidColorBrush x:Key="MutedForegroundBrush" Color="#FF8E95A8" />
+    <SolidColorBrush x:Key="BorderBrush" Color="#FF2A2D38" />
+    <SolidColorBrush x:Key="InputBrush" Color="#FF14151C" />
+    <SolidColorBrush x:Key="PrimaryBrush" Color="#FF5B6BFF" />
     <SolidColorBrush x:Key="PrimaryForegroundBrush" Color="#FFFFFFFF" />
-    <SolidColorBrush x:Key="SecondaryBrush" Color="#FF1E1B4B" />
-    <SolidColorBrush x:Key="SecondaryForegroundBrush" Color="#FFC7D2FE" />
-    <SolidColorBrush x:Key="DestructiveBrush" Color="#FFEF4444" />
+    <SolidColorBrush x:Key="SecondaryBrush" Color="#FF1E2029" />
+    <SolidColorBrush x:Key="SecondaryForegroundBrush" Color="#FFF2F4F8" />
+    <SolidColorBrush x:Key="DestructiveBrush" Color="#FFFF3A5C" />
     <SolidColorBrush x:Key="DestructiveForegroundBrush" Color="#FFFFFFFF" />
-    <SolidColorBrush x:Key="SuccessBrush" Color="#FF22C55E" />
-    <SolidColorBrush x:Key="SuccessForegroundBrush" Color="#FF052E16" />
-    <SolidColorBrush x:Key="InfoBrush" Color="#FF38BDF8" />
-    <SolidColorBrush x:Key="InfoForegroundBrush" Color="#FF082F49" />
-    <SolidColorBrush x:Key="WarningBrush" Color="#FFF59E0B" />
-    <SolidColorBrush x:Key="WarningForegroundBrush" Color="#FF0F172A" />
-    <SolidColorBrush x:Key="FocusBrush" Color="#FF818CF8" />
-    <SolidColorBrush x:Key="TraceActiveBrush" Color="#FF818CF8" />
-    <SolidColorBrush x:Key="SelectedTabBrush" Color="#FF1E293B" />
+    <SolidColorBrush x:Key="SuccessBrush" Color="#FF28E08C" />
+    <SolidColorBrush x:Key="SuccessForegroundBrush" Color="#FF071A11" />
+    <SolidColorBrush x:Key="InfoBrush" Color="#FF3DD7E5" />
+    <SolidColorBrush x:Key="InfoForegroundBrush" Color="#FF061B1E" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#FFF5D547" />
+    <SolidColorBrush x:Key="WarningForegroundBrush" Color="#FF1A1604" />
+    <SolidColorBrush x:Key="FocusBrush" Color="#FF5B6BFF" />
+    <SolidColorBrush x:Key="TraceActiveBrush" Color="#FF5B6BFF" />
+    <SolidColorBrush x:Key="SelectedTabBrush" Color="#FF1E2029" />
 
-    <!-- Semantic Soft-Tinted Surfaces (Dark) -->
-    <SolidColorBrush x:Key="InfoSoftBrush" Color="#FF172554" />
-    <SolidColorBrush x:Key="InfoBorderBrush" Color="#FF1E40AF" />
-    <SolidColorBrush x:Key="InfoForegroundSoftBrush" Color="#FF93C5FD" />
-    <SolidColorBrush x:Key="SuccessSoftBrush" Color="#FF052E16" />
-    <SolidColorBrush x:Key="SuccessBorderBrush" Color="#FF166534" />
-    <SolidColorBrush x:Key="SuccessForegroundSoftBrush" Color="#FF86EFAC" />
-    <SolidColorBrush x:Key="WarningSoftBrush" Color="#FF451A03" />
-    <SolidColorBrush x:Key="WarningBorderBrush" Color="#FFB45309" />
-    <SolidColorBrush x:Key="WarningForegroundSoftBrush" Color="#FFFCD34D" />
-    <SolidColorBrush x:Key="DestructiveSoftBrush" Color="#FF450A0A" />
-    <SolidColorBrush x:Key="DestructiveBorderBrush" Color="#FF991B1B" />
-    <SolidColorBrush x:Key="DestructiveForegroundSoftBrush" Color="#FFFCA5A5" />
+    <!-- Semantic Soft-Tinted Surfaces (Halo Dark) -->
+    <SolidColorBrush x:Key="InfoSoftBrush" Color="#FF10242A" />
+    <SolidColorBrush x:Key="InfoBorderBrush" Color="#FF1B444D" />
+    <SolidColorBrush x:Key="InfoForegroundSoftBrush" Color="#FF3DD7E5" />
+    <SolidColorBrush x:Key="SuccessSoftBrush" Color="#FF10261D" />
+    <SolidColorBrush x:Key="SuccessBorderBrush" Color="#FF1C4A36" />
+    <SolidColorBrush x:Key="SuccessForegroundSoftBrush" Color="#FF28E08C" />
+    <SolidColorBrush x:Key="WarningSoftBrush" Color="#FF262110" />
+    <SolidColorBrush x:Key="WarningBorderBrush" Color="#FF4B3F19" />
+    <SolidColorBrush x:Key="WarningForegroundSoftBrush" Color="#FFF5D547" />
+    <SolidColorBrush x:Key="DestructiveSoftBrush" Color="#FF291119" />
+    <SolidColorBrush x:Key="DestructiveBorderBrush" Color="#FF531D2D" />
+    <SolidColorBrush x:Key="DestructiveForegroundSoftBrush" Color="#FFFF3A5C" />
 
-    <SolidColorBrush x:Key="ChartColor1Brush" Color="#FF818CF8" />
-    <SolidColorBrush x:Key="ChartColor2Brush" Color="#FF38BDF8" />
-    <SolidColorBrush x:Key="ChartColor3Brush" Color="#FF4ADE80" />
-    <SolidColorBrush x:Key="ChartColor4Brush" Color="#FFFBBF24" />
-    <SolidColorBrush x:Key="ChartColor5Brush" Color="#FFF87171" />
-    <SolidColorBrush x:Key="ChartColor6Brush" Color="#FFC084FC" />
+    <SolidColorBrush x:Key="ChartColor1Brush" Color="#FF5B6BFF" />
+    <SolidColorBrush x:Key="ChartColor2Brush" Color="#FF3DD7E5" />
+    <SolidColorBrush x:Key="ChartColor3Brush" Color="#FF28E08C" />
+    <SolidColorBrush x:Key="ChartColor4Brush" Color="#FFF5D547" />
+    <SolidColorBrush x:Key="ChartColor5Brush" Color="#FFFF3A5C" />
+    <SolidColorBrush x:Key="ChartColor6Brush" Color="#FF818CF8" />
     <SolidColorBrush x:Key="ChartColor7Brush" Color="#FF22D3EE" />
     <SolidColorBrush x:Key="ChartColor8Brush" Color="#FFF472B6" />
     <SolidColorBrush x:Key="ChartColor9Brush" Color="#FFFB923C" />
     <SolidColorBrush x:Key="ChartColor10Brush" Color="#FFA3E635" />
-    <SolidColorBrush x:Key="ScrollBarThumbBrush" Color="#FF334155" />
-    <SolidColorBrush x:Key="ScrollBarThumbHoverBrush" Color="#FF475569" />
+    <SolidColorBrush x:Key="ScrollBarThumbBrush" Color="#FF2A2D38" />
+    <SolidColorBrush x:Key="ScrollBarThumbHoverBrush" Color="#FF3E4252" />
 </ResourceDictionary>

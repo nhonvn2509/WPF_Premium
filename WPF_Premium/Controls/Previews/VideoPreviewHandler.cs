@@ -14,12 +14,66 @@ internal sealed class VideoPreviewHandler : IFilePreviewHandler
 {
     private static readonly HashSet<string> VideoExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".3gp", ".asf", ".avi", ".f4v", ".flv", ".hevc", ".m2ts", ".m2v", ".m4v", ".mjpeg", ".mkv",
-        ".mov", ".mp4", ".mpeg", ".mpg", ".mts", ".mxf", ".ogv", ".rm", ".swf", ".ts", ".vob",
-        ".webm", ".wmv", ".wtv"
+        ".264", ".265", ".3g2", ".3gp", ".asf", ".avi", ".bik", ".divx", ".dv", ".f4v", ".flv", ".h264",
+        ".h265", ".hevc", ".ismv", ".m1v", ".m2t", ".m2ts", ".m2v", ".m4v", ".mjpeg", ".mkv", ".mov",
+        ".mp4", ".mpeg", ".mpeg1", ".mpeg2", ".mpeg4", ".mpegts", ".mpg", ".mpv", ".mts", ".mxf", ".nsv",
+        ".nut", ".ogv", ".rm", ".rmvb", ".smk", ".swf", ".tod", ".trp", ".ts", ".vob", ".webm", ".wmv",
+        ".wtv", ".xvid"
     };
 
-    public bool CanHandle(PreviewContext context) => VideoExtensions.Contains(context.Extension);
+    public bool CanHandle(PreviewContext context)
+    {
+        if (context.Extension == ".ts")
+        {
+            return HasMpegTsSync(context.FilePath);
+        }
+
+        return VideoExtensions.Contains(context.Extension) ||
+               (context.Extension is ".bin" or ".dat" or ".unk" or ".777" or ".x3" or ".raw" or "" && HasMpegTsSync(context.FilePath));
+    }
+
+    private static bool IsMpegTsFile(string path)
+    {
+        var ext = Path.GetExtension(path);
+        return ext.Equals(".ts", StringComparison.OrdinalIgnoreCase)
+            || ext.Equals(".mts", StringComparison.OrdinalIgnoreCase)
+            || ext.Equals(".m2ts", StringComparison.OrdinalIgnoreCase)
+            || ext.Equals(".m2t", StringComparison.OrdinalIgnoreCase)
+            || ext.Equals(".mpegts", StringComparison.OrdinalIgnoreCase)
+            || ext.Equals(".trp", StringComparison.OrdinalIgnoreCase)
+            || HasMpegTsSync(path);
+    }
+
+    private static bool HasMpegTsSync(string path)
+    {
+        try
+        {
+            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+            if (fs.Length < 188 * 3) return false;
+            var buf = new byte[(int)Math.Min(8192, fs.Length)];
+            var read = fs.Read(buf, 0, buf.Length);
+            ReadOnlySpan<int> strides = [188, 192, 204];
+            foreach (var stride in strides)
+            {
+                var limit = Math.Min(stride, read - stride * 2);
+                for (var offset = 0; offset < limit; offset++)
+                {
+                    if (buf[offset] == 0x47 &&
+                        buf[offset + stride] == 0x47 &&
+                        buf[offset + stride * 2] == 0x47)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+        catch
+        {
+            return false;
+        }
+    }
 
     public IPreviewSession CreateSession(PreviewContext context, IPreviewHost host)
     {
@@ -176,6 +230,10 @@ internal sealed class VideoPreviewHandler : IFilePreviewHandler
                     _videoView = new LibVLCSharp.WPF.VideoView { MediaPlayer = _player, HorizontalAlignment = HorizontalAlignment.Stretch, VerticalAlignment = VerticalAlignment.Stretch };
                     _grid.Children.Insert(0, _videoView);
                     _media = new LibVLCSharp.Shared.Media(task.Result, new Uri(path));
+                    if (IsMpegTsFile(path))
+                    {
+                        _media.AddOption(":demux=ts");
+                    }
                     _player.Media = _media;
                     _player.Playing += (_, _) => _grid.Dispatcher.BeginInvoke(() => status.Visibility = Visibility.Collapsed);
                     _player.EncounteredError += (_, _) => _grid.Dispatcher.BeginInvoke(() =>

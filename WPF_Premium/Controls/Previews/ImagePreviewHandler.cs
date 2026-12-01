@@ -17,16 +17,19 @@ internal sealed class ImagePreviewHandler : IFilePreviewHandler
 {
     private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".bmp", ".cr2", ".cur", ".dds", ".dng", ".erf", ".exr", ".fts", ".gif", ".hdr", ".heic", ".heif",
-        ".ico", ".jfif", ".jp2", ".jpe", ".jpeg", ".jpg", ".jps", ".mng", ".nef", ".nrw", ".orf", ".pam",
-        ".pbm", ".pcd", ".pcx", ".pef", ".pes", ".pfm", ".pgm", ".picon", ".pict", ".png", ".pnm", ".ppm",
-        ".psd", ".raf", ".ras", ".rw2", ".sfw", ".sgi", ".svg", ".tga", ".tif", ".tiff", ".wbmp", ".webp",
-        ".wpg", ".x3f", ".xbm", ".xcf", ".xpm", ".xwd", ".wdp", ".jxr"
+        ".3fr", ".ai", ".apng", ".arw", ".avif", ".bmp", ".cr2", ".cr3", ".cur", ".dcm", ".dcr", ".dds", ".dib",
+        ".dng", ".emf", ".eps", ".erf", ".exr", ".fff", ".fits", ".fts", ".gif", ".hdr", ".heic", ".heif",
+        ".ico", ".iiq", ".jfif", ".jp2", ".jpe", ".jpeg", ".jpg", ".jps", ".jxl", ".jxr", ".kdc", ".mef",
+        ".mng", ".mos", ".mrw", ".nef", ".nrw", ".orf", ".pam", ".pbm", ".pcd", ".pcx", ".pef", ".pes",
+        ".pfm", ".pgm", ".picon", ".pict", ".png", ".pnm", ".ppm", ".ps", ".psd", ".ptx", ".raf", ".ras",
+        ".rgb", ".rgba", ".rw2", ".rwl", ".sfw", ".sgi", ".sr2", ".srf", ".svg", ".tga", ".tif", ".tiff",
+        ".wbmp", ".wdp", ".webp", ".wmf", ".wpg", ".x3f", ".xbm", ".xcf", ".xpm", ".xwd"
     };
 
     private static readonly HashSet<string> RawExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
-        ".cr2", ".dng", ".erf", ".nef", ".nrw", ".orf", ".pef", ".raf", ".rw2", ".x3f"
+        ".3fr", ".arw", ".cr2", ".cr3", ".dcr", ".dng", ".erf", ".fff", ".iiq", ".kdc",
+        ".mef", ".mos", ".mrw", ".nef", ".nrw", ".orf", ".pef", ".raf", ".rw2", ".rwl", ".sr2", ".srf", ".x3f"
     };
 
     public bool CanHandle(PreviewContext context) => ImageExtensions.Contains(context.Extension);

@@ -47,14 +47,23 @@ internal static class OfficePreviewFlowDocumentRenderer
         doc.SetResourceReference(FlowDocument.BackgroundProperty, "BackgroundBrush");
         doc.SetResourceReference(FlowDocument.ForegroundProperty, "ForegroundBrush");
 
-        var blocks = Path.GetExtension(path).ToLowerInvariant() switch
+        var ext = Path.GetExtension(path).ToLowerInvariant();
+        if (ext == ".rtf")
         {
-            ".docx" or ".docm" => RenderWord(path),
+            using var stream = File.OpenRead(path);
+            var range = new TextRange(doc.ContentStart, doc.ContentEnd);
+            range.Load(stream, DataFormats.Rtf);
+            return doc;
+        }
+
+        var blocks = ext switch
+        {
+            ".docx" or ".docm" or ".dotx" or ".dotm" => RenderWord(path),
             ".xlsx" or ".xlsm" => RenderSpreadsheet(path),
-            ".pptx" => RenderPresentation(path),
+            ".pptx" or ".pptm" or ".ppsx" or ".ppsm" or ".potx" or ".potm" => RenderPresentation(path),
             ".odt" or ".ott" => RenderOpenDocumentText(path),
-            ".ods" => RenderOpenDocumentSpreadsheet(path),
-            ".odp" => RenderOpenDocumentPresentation(path),
+            ".ods" or ".ots" => RenderOpenDocumentSpreadsheet(path),
+            ".odp" or ".otp" => RenderOpenDocumentPresentation(path),
             ".doc" => RenderLegacyWord(path),
             ".xls" => RenderLegacySpreadsheet(path),
             ".ppt" => RenderLegacyPresentation(path),
