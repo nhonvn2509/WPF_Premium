@@ -1,8 +1,10 @@
 using System.Collections.Concurrent;
 using System.IO;
+using System.Runtime.InteropServices;
 using NAudio.Wave;
 using NAudio.Wave.SampleProviders;
 using Whisper.net;
+using Whisper.net.LibraryLoader;
 
 namespace WPF_Premium.Subtitles;
 
@@ -155,7 +157,11 @@ public static class OfflineAudioSubtitleService
 
             var factory = FactoryCache.GetOrAdd(
                 resolvedModel,
-                p => new Lazy<WhisperFactory>(() => WhisperFactory.FromPath(p), LazyThreadSafetyMode.ExecutionAndPublication)).Value;
+                p => new Lazy<WhisperFactory>(() =>
+                {
+                    EnsureNativeLibraryConfigured();
+                    return WhisperFactory.FromPath(p);
+                }, LazyThreadSafetyMode.ExecutionAndPublication)).Value;
 
             detailedProgress?.Report(new SubtitleTranscriptionProgress(
                 0, TimeSpan.Zero, TimeSpan.Zero, 0, "Đang mở luồng âm thanh…"));
@@ -258,6 +264,46 @@ public static class OfflineAudioSubtitleService
 
             return (IReadOnlyList<SubtitleSegment>)results;
         }, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static void EnsureNativeLibraryConfigured()
+    {
+        if (!string.IsNullOrWhiteSpace(RuntimeOptions.LibraryPath) && File.Exists(RuntimeOptions.LibraryPath))
+        {
+            return;
+        }
+
+        var baseDir = AppContext.BaseDirectory;
+        string[] candidates =
+        [
+            Path.Combine(baseDir, "runtimes", "win-x64", "whisper.dll"),
+            Path.Combine(baseDir, "runtimes", "win-x64", "native", "whisper.dll"),
+            Path.Combine(baseDir, "whisper.dll")
+        ];
+
+        foreach (var candidate in candidates)
+        {
+            if (!File.Exists(candidate))
+            {
+                continue;
+            }
+
+            var nativeDir = Path.GetDirectoryName(candidate);
+            if (!string.IsNullOrEmpty(nativeDir))
+            {
+                foreach (var dep in new[] { "ggml-base-whisper.dll", "ggml-cpu-whisper.dll", "ggml-whisper.dll" })
+                {
+                    var depPath = Path.Combine(nativeDir, dep);
+                    if (File.Exists(depPath))
+                    {
+                        NativeLibrary.TryLoad(depPath, out _);
+                    }
+                }
+            }
+
+            RuntimeOptions.LibraryPath = candidate;
+            return;
+        }
     }
 
     private static string NormalizeLanguageCode(string? languageCode) =>
