@@ -211,7 +211,7 @@ public partial class OfflineMapControl : UserControl, IDisposable
             MarineLegend.Visibility = Visibility.Collapsed;
             DisposeShapeFiles();
             _mapControl.Map = new Map();
-            _locationsLayer = new MemoryLayer { Name = "Vị trí" };
+            _locationsLayer = new MemoryLayer { Name = "Vị trí", Style = null };
             _mapControl.Map.Layers.Add(_locationsLayer);
             OfflineStatusText.Text = $"Không thể mở bản đồ ngoại tuyến: {ex.Message}";
             OfflineStatusText.Visibility = Visibility.Visible;
@@ -243,7 +243,7 @@ public partial class OfflineMapControl : UserControl, IDisposable
         _usesWebMercator = result.UsesWebMercator;
         var map = result.Map;
         OfflineStatusText.Visibility = Visibility.Collapsed;
-        _locationsLayer = new MemoryLayer { Name = "Vị trí" };
+        _locationsLayer = new MemoryLayer { Name = "Vị trí", Style = null };
         map.Layers.Add(_locationsLayer);
         _mapControl.Map = map;
         if (resetView && !_usesWebMercator)
