@@ -35,6 +35,7 @@ public partial class OfflineMapControl : UserControl, IDisposable
     private bool _isDisposed;
     private int _mapBuildVersion;
     private string? _loadedMapKey;
+    private long _lastPointerUpdateTick;
 
     private sealed class MapBuildResult(Map Map, List<ShapeFile> ShapeFiles, bool UsesWebMercator)
     {
@@ -254,6 +255,9 @@ public partial class OfflineMapControl : UserControl, IDisposable
         UpdateLocations();
     }
 
+    private static ILayer WrapRasterized(ILayer layer, int delayMs = 200) =>
+        new RasterizingLayer(layer, delayBeforeRasterize: delayMs);
+
     private static MapBuildResult BuildQuickWorldMap()
     {
         var map = new Map
@@ -261,15 +265,16 @@ public partial class OfflineMapControl : UserControl, IDisposable
             CRS = "EPSG:4326",
             BackColor = new Color(214, 234, 248, 255)
         };
+        map.Navigator.RotationLock = true;
         var shapeFiles = new List<ShapeFile>();
         try
         {
             var countriesSource = CreateShapeFile(shapeFiles, "countries", "ne_10m_admin_0_countries");
-            map.Layers.Add(new Layer("Quốc gia")
+            map.Layers.Add(WrapRasterized(new Layer("Quốc gia")
             {
                 DataSource = countriesSource,
                 Style = new ThemeStyle(GetCountryStyle)
-            });
+            }));
             return new MapBuildResult(map, shapeFiles, false);
         }
         catch
@@ -283,6 +288,7 @@ public partial class OfflineMapControl : UserControl, IDisposable
     private static MapBuildResult BuildMap(string? path)
     {
         var map = new Map();
+        map.Navigator.RotationLock = true;
         var shapeFiles = new List<ShapeFile>();
         try
         {
@@ -312,71 +318,77 @@ public partial class OfflineMapControl : UserControl, IDisposable
     {
         foreach (var band in BathymetryBands)
         {
-            map.Layers.Add(new Layer($"Độ sâu đáy biển {band.Depth:N0} m")
+            map.Layers.Add(WrapRasterized(new Layer($"Độ sâu đáy biển {band.Depth:N0} m")
             {
                 DataSource = CreateShapeFile(shapeFiles, "bathymetry", $"ne_10m_bathymetry_{band.Suffix}", "ne_10m_bathymetry_all"),
                 Style = new VectorStyle
                 {
                     Fill = new Brush(band.Color),
-                    Outline = new Pen(new Color(65, 123, 151, 110), 0.25)
+                    Outline = null
                 }
-            });
+            }));
         }
 
         var seasSource = CreateShapeFile(shapeFiles, "seas", "ne_10m_geography_marine_polys");
-        map.Layers.Add(new Layer("Biển và đại dương")
+        map.Layers.Add(WrapRasterized(new Layer("Biển và đại dương")
         {
             DataSource = seasSource,
             Style = MarineStyle
-        });
+        }));
 
         var reefsSource = CreateShapeFile(shapeFiles, "reefs", "ne_10m_reefs");
-        map.Layers.Add(new Layer("Rạn san hô và đảo san hô")
+        map.Layers.Add(WrapRasterized(new Layer("Rạn san hô và đảo san hô")
         {
             DataSource = reefsSource,
-            Style = ReefStyle
-        });
+            Style = ReefStyle,
+            MaxVisible = 0.25
+        }));
 
         var countriesSource = CreateShapeFile(shapeFiles, "countries", "ne_10m_admin_0_countries");
-        map.Layers.Add(new Layer("Quốc gia")
+        map.Layers.Add(WrapRasterized(new Layer("Quốc gia")
         {
             DataSource = countriesSource,
             Style = new ThemeStyle(GetCountryStyle)
-        });
+        }));
 
         var islandsSource = CreateShapeFile(shapeFiles, "islands", "ne_10m_minor_islands");
-        map.Layers.Add(new Layer("Đảo nhỏ")
+        map.Layers.Add(WrapRasterized(new Layer("Đảo nhỏ")
         {
             DataSource = islandsSource,
-            Style = DefaultCountryStyle
-        });
+            Style = DefaultCountryStyle,
+            MaxVisible = 0.25
+        }));
 
         var islandCoastlineSource = CreateShapeFile(shapeFiles, "islands", "ne_10m_minor_islands_coastline");
-        map.Layers.Add(new Layer("Đường bờ đảo nhỏ")
+        map.Layers.Add(WrapRasterized(new Layer("Đường bờ đảo nhỏ")
         {
             DataSource = islandCoastlineSource,
             Style = MinorIslandCoastlineStyle,
             MaxVisible = 0.25
-        });
+        }));
 
         var regionsSource = CreateShapeFile(shapeFiles, "regions", "ne_10m_admin_1_states_provinces");
-        map.Layers.Add(new Layer("Tỉnh và vùng")
+        map.Layers.Add(WrapRasterized(new Layer("Tỉnh và vùng")
         {
             DataSource = regionsSource,
             Style = RegionStyle,
             MaxVisible = 0.3
-        });
+        }));
 
-        map.Layers.Add(BuildIslandLabelsLayer());
+        map.Layers.Add(WrapRasterized(BuildIslandLabelsLayer()));
 
         var citiesSource = CreateShapeFile(shapeFiles, "cities", "ne_10m_populated_places");
         var geographySource = CreateShapeFile(shapeFiles, "geography", "ne_10m_geography_regions_points");
 
-        map.Layers.Add(BuildLabelsLayer(countriesSource, regionsSource, citiesSource, seasSource, geographySource));
+        map.Layers.Add(WrapRasterized(BuildLabelsLayer(countriesSource, regionsSource, citiesSource, seasSource, geographySource)));
     }
 
     private void MapControl_MapPointerMoved(object? sender, MapEventArgs e)
     {
+        var now = Environment.TickCount64;
+        if (now - _lastPointerUpdateTick < 33) return;
+        _lastPointerUpdateTick = now;
+
         var (lon, lat) = _usesWebMercator
             ? SphericalMercator.ToLonLat(e.WorldPosition.X, e.WorldPosition.Y)
             : (e.WorldPosition.X, e.WorldPosition.Y);
@@ -384,11 +396,15 @@ public partial class OfflineMapControl : UserControl, IDisposable
         if (!double.IsFinite(lat) || !double.IsFinite(lon)) return;
         if (lat is < -90 or > 90 || lon is < -180 or > 180) return;
 
-        CoordinateText.Text = string.Format(
+        var formatted = string.Format(
             CultureInfo.InvariantCulture,
             "{0:0.0000}°{1}, {2:0.0000}°{3}",
             Math.Abs(lat), lat >= 0 ? "N" : "S",
             Math.Abs(lon), lon >= 0 ? "E" : "W");
+        if (!string.Equals(CoordinateText.Text, formatted, StringComparison.Ordinal))
+        {
+            CoordinateText.Text = formatted;
+        }
     }
 
     private void UpdateLocations(bool fitToLocations = false)
