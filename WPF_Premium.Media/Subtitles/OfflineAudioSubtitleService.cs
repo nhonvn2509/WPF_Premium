@@ -7,11 +7,22 @@ using Whisper.net;
 namespace WPF_Premium.Subtitles;
 
 /// <summary>
+/// Tiến độ chi tiết của quá trình nhận diện phụ đề offline.
+/// </summary>
+public sealed record SubtitleTranscriptionProgress(
+    int Percent,
+    TimeSpan ProcessedDuration,
+    TimeSpan TotalDuration,
+    int SegmentCount,
+    string StageMessage);
+
+/// <summary>
 /// Dịch vụ nhận diện giọng nói hoàn toàn offline (Whisper.net) hỗ trợ tiếng Anh, tiếng Trung và tự động nhận diện.
 /// </summary>
 public static class OfflineAudioSubtitleService
 {
     private const int TargetSampleRate = 16000;
+    private const int ChunkSeconds = 30;
     private static readonly ConcurrentDictionary<string, Lazy<WhisperFactory>> FactoryCache = new(StringComparer.OrdinalIgnoreCase);
 
     private static readonly string[] PreferredModelTokens =
@@ -92,12 +103,30 @@ public static class OfflineAudioSubtitleService
     /// <summary>
     /// Nhận diện giọng nói từ file âm thanh hoàn toàn offline và phát từng đoạn phụ đề theo tiến độ.
     /// </summary>
-    public static async Task<IReadOnlyList<SubtitleSegment>> TranscribeAsync(
+    public static Task<IReadOnlyList<SubtitleSegment>> TranscribeAsync(
         string audioPath,
         string languageCode = "auto",
         string? modelPath = null,
         IProgress<SubtitleSegment>? segmentProgress = null,
         IProgress<int>? percentProgress = null,
+        CancellationToken cancellationToken = default)
+    {
+        IProgress<SubtitleTranscriptionProgress>? detailed = percentProgress is null
+            ? null
+            : new Progress<SubtitleTranscriptionProgress>(p => percentProgress.Report(p.Percent));
+
+        return TranscribeAsync(audioPath, languageCode, modelPath, segmentProgress, detailed, cancellationToken);
+    }
+
+    /// <summary>
+    /// Nhận diện giọng nói theo luồng từng đoạn (streaming) với cấu hình Whisper tối ưu tốc độ và báo cáo tiến độ chi tiết.
+    /// </summary>
+    public static async Task<IReadOnlyList<SubtitleSegment>> TranscribeAsync(
+        string audioPath,
+        string languageCode,
+        string? modelPath,
+        IProgress<SubtitleSegment>? segmentProgress,
+        IProgress<SubtitleTranscriptionProgress>? detailedProgress,
         CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(audioPath) || !File.Exists(audioPath))
@@ -116,58 +145,119 @@ public static class OfflineAudioSubtitleService
         }
 
         var normalizedLang = NormalizeLanguageCode(languageCode);
-        var samples = await Task.Run(() => DecodeTo16kMonoFloat(audioPath, cancellationToken), cancellationToken)
-            .ConfigureAwait(false);
 
-        if (samples.Length == 0)
-        {
-            return [];
-        }
-
-        var factory = FactoryCache.GetOrAdd(
-            resolvedModel,
-            p => new Lazy<WhisperFactory>(() => WhisperFactory.FromPath(p), LazyThreadSafetyMode.ExecutionAndPublication)).Value;
-
-        var builder = factory.CreateBuilder()
-            .WithLanguage(normalizedLang)
-            .WithThreads(Math.Clamp(Environment.ProcessorCount - 1, 1, 8));
-
-        if (normalizedLang == "zh")
-        {
-            builder.WithPrompt("以下是普通话的句子。");
-        }
-
-        if (percentProgress is not null)
-        {
-            builder.WithProgressHandler(p => percentProgress.Report(Math.Clamp(p, 0, 100)));
-        }
-
-        using var processor = builder.Build();
-        var results = new List<SubtitleSegment>();
-        var index = 1;
-
-        await foreach (var raw in processor.ProcessAsync(samples, cancellationToken).ConfigureAwait(false))
+        return await Task.Run(async () =>
         {
             cancellationToken.ThrowIfCancellationRequested();
 
-            var text = raw.Text?.Trim();
-            if (string.IsNullOrWhiteSpace(text) || IsNoisePlaceholder(text))
+            detailedProgress?.Report(new SubtitleTranscriptionProgress(
+                0, TimeSpan.Zero, TimeSpan.Zero, 0, "Đang nạp model Whisper…"));
+
+            var factory = FactoryCache.GetOrAdd(
+                resolvedModel,
+                p => new Lazy<WhisperFactory>(() => WhisperFactory.FromPath(p), LazyThreadSafetyMode.ExecutionAndPublication)).Value;
+
+            detailedProgress?.Report(new SubtitleTranscriptionProgress(
+                0, TimeSpan.Zero, TimeSpan.Zero, 0, "Đang mở luồng âm thanh…"));
+
+            var results = new List<SubtitleSegment>();
+            var segmentIndex = 1;
+            var chunkSamples = TargetSampleRate * ChunkSeconds;
+            var buffer = new float[chunkSamples];
+
+            await foreach (var (chunk, offset, totalDuration) in Enumerate16kMonoChunksAsync(audioPath, buffer, cancellationToken).ConfigureAwait(false))
             {
-                continue;
+                cancellationToken.ThrowIfCancellationRequested();
+                if (chunk.Length == 0)
+                {
+                    continue;
+                }
+
+                var chunkDuration = TimeSpan.FromSeconds((double)chunk.Length / TargetSampleRate);
+                var currentChunkOffset = offset;
+
+                var builder = factory.CreateBuilder()
+                    .WithLanguage(normalizedLang)
+                    .WithThreads(Math.Clamp(Environment.ProcessorCount, 1, 12))
+                    .WithGreedySamplingStrategy(_ => { })
+                    .WithTemperature(0f)
+                    .WithTemperatureInc(0f)
+                    .WithNoContext();
+
+                if (normalizedLang == "zh")
+                {
+                    builder.WithPrompt("以下是普通话的句子。");
+                }
+
+                if (detailedProgress is not null)
+                {
+                    builder.WithProgressHandler(chunkPct =>
+                    {
+                        var clampedChunkPct = Math.Clamp(chunkPct, 0, 100);
+                        var processed = currentChunkOffset + TimeSpan.FromTicks((long)(chunkDuration.Ticks * (clampedChunkPct / 100.0)));
+                        var overallPct = totalDuration > TimeSpan.Zero
+                            ? Math.Clamp((int)Math.Round(processed.TotalSeconds * 100.0 / totalDuration.TotalSeconds), 0, 99)
+                            : clampedChunkPct;
+
+                        detailedProgress.Report(new SubtitleTranscriptionProgress(
+                            overallPct,
+                            processed,
+                            totalDuration,
+                            results.Count,
+                            "Đang giải mã"));
+                    });
+                }
+
+                using var processor = builder.Build();
+                await foreach (var raw in processor.ProcessAsync(chunk, cancellationToken).ConfigureAwait(false))
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+
+                    var text = raw.Text?.Trim();
+                    if (string.IsNullOrWhiteSpace(text) || IsNoisePlaceholder(text))
+                    {
+                        continue;
+                    }
+
+                    var start = currentChunkOffset + raw.Start;
+                    var end = currentChunkOffset + (raw.End > raw.Start ? raw.End : raw.Start + TimeSpan.FromMilliseconds(300));
+                    var segment = new SubtitleSegment(
+                        segmentIndex++,
+                        start,
+                        end,
+                        text,
+                        raw.Language);
+
+                    results.Add(segment);
+                    segmentProgress?.Report(segment);
+
+                    if (detailedProgress is not null)
+                    {
+                        var processed = end > currentChunkOffset ? end : currentChunkOffset;
+                        var overallPct = totalDuration > TimeSpan.Zero
+                            ? Math.Clamp((int)Math.Round(processed.TotalSeconds * 100.0 / totalDuration.TotalSeconds), 0, 99)
+                            : 0;
+
+                        detailedProgress.Report(new SubtitleTranscriptionProgress(
+                            overallPct,
+                            processed,
+                            totalDuration,
+                            results.Count,
+                            "Đang giải mã"));
+                    }
+                }
             }
 
-            var segment = new SubtitleSegment(
-                index++,
-                raw.Start,
-                raw.End > raw.Start ? raw.End : raw.Start + TimeSpan.FromMilliseconds(300),
-                text,
-                raw.Language);
+            var finalDuration = results.Count > 0 ? results[^1].End : TimeSpan.Zero;
+            detailedProgress?.Report(new SubtitleTranscriptionProgress(
+                100,
+                finalDuration,
+                finalDuration,
+                results.Count,
+                "Hoàn tất"));
 
-            results.Add(segment);
-            segmentProgress?.Report(segment);
-        }
-
-        return results;
+            return (IReadOnlyList<SubtitleSegment>)results;
+        }, cancellationToken).ConfigureAwait(false);
     }
 
     private static string NormalizeLanguageCode(string? languageCode) =>
@@ -183,44 +273,64 @@ public static class OfflineAudioSubtitleService
         text.Equals("(music)", StringComparison.OrdinalIgnoreCase) ||
         text.Equals("[MUSIC]", StringComparison.OrdinalIgnoreCase);
 
-    private static float[] DecodeTo16kMonoFloat(string audioPath, CancellationToken ct)
+    private static async IAsyncEnumerable<(float[] Samples, TimeSpan Offset, TimeSpan TotalDuration)> Enumerate16kMonoChunksAsync(
+        string audioPath,
+        float[] buffer,
+        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
     {
         ct.ThrowIfCancellationRequested();
 
+        WaveStream? reader = null;
+        string? tempWav = null;
+
         try
         {
-            using var reader = OpenWaveStream(audioPath);
-            return ResampleTo16kMono(reader, ct);
-        }
-        catch (Exception) when (!ct.IsCancellationRequested)
-        {
-            // Fallback sang LibVLC transcode nếu MediaFoundation không hỗ trợ định dạng (VD: một số file OGG/Opus)
-            var tempWav = Path.Combine(Path.GetTempPath(), $"wpf_premium_sub_{Guid.NewGuid():N}.wav");
             try
             {
-                TranscodeWithLibVlc(audioPath, tempWav, ct);
-                using var wavReader = new WaveFileReader(tempWav);
-                return ResampleTo16kMono(wavReader, ct);
+                reader = OpenWaveStream(audioPath);
             }
-            finally
+            catch (Exception) when (!ct.IsCancellationRequested)
+            {
+                // Fallback sang LibVLC transcode nếu MediaFoundation không hỗ trợ định dạng (VD: một số file OGG/Opus)
+                tempWav = Path.Combine(Path.GetTempPath(), $"wpf_premium_sub_{Guid.NewGuid():N}.wav");
+                TranscodeWithLibVlc(audioPath, tempWav, ct);
+                reader = new WaveFileReader(tempWav);
+            }
+
+            var totalDuration = reader.TotalTime > TimeSpan.Zero ? reader.TotalTime : TimeSpan.Zero;
+            var provider = Create16kMonoProvider(reader);
+            long totalSamplesRead = 0;
+
+            while (true)
+            {
+                ct.ThrowIfCancellationRequested();
+                var filled = ReadFullChunk(provider, buffer, ct);
+                if (filled <= 0)
+                {
+                    break;
+                }
+
+                var offset = TimeSpan.FromSeconds((double)totalSamplesRead / TargetSampleRate);
+                totalSamplesRead += filled;
+
+                var chunk = new float[filled];
+                Array.Copy(buffer, chunk, filled);
+                yield return (chunk, offset, totalDuration);
+
+                await Task.Yield();
+            }
+        }
+        finally
+        {
+            reader?.Dispose();
+            if (tempWav is not null)
             {
                 try { if (File.Exists(tempWav)) File.Delete(tempWav); } catch { }
             }
         }
     }
 
-    private static WaveStream OpenWaveStream(string audioPath)
-    {
-        var ext = Path.GetExtension(audioPath).ToLowerInvariant();
-        if (ext is ".wav" or ".a_voc")
-        {
-            return new WaveFileReader(audioPath);
-        }
-
-        return new MediaFoundationReader(audioPath);
-    }
-
-    private static float[] ResampleTo16kMono(WaveStream source, CancellationToken ct)
+    private static ISampleProvider Create16kMonoProvider(WaveStream source)
     {
         ISampleProvider provider = source.ToSampleProvider();
 
@@ -234,24 +344,36 @@ public static class OfflineAudioSubtitleService
             provider = new WdlResamplingSampleProvider(provider, TargetSampleRate);
         }
 
-        var estimatedSamples = source.TotalTime > TimeSpan.Zero
-            ? (int)(source.TotalTime.TotalSeconds * TargetSampleRate) + TargetSampleRate
-            : TargetSampleRate * 30;
+        return provider;
+    }
 
-        var output = new List<float>(Math.Max(TargetSampleRate, estimatedSamples));
-        var buffer = new float[TargetSampleRate * 2];
-
-        int read;
-        while ((read = provider.Read(buffer.AsSpan())) > 0)
+    private static int ReadFullChunk(ISampleProvider provider, float[] buffer, CancellationToken ct)
+    {
+        var totalRead = 0;
+        while (totalRead < buffer.Length)
         {
             ct.ThrowIfCancellationRequested();
-            for (var i = 0; i < read; i++)
+            var read = provider.Read(buffer.AsSpan(totalRead, buffer.Length - totalRead));
+            if (read <= 0)
             {
-                output.Add(buffer[i]);
+                break;
             }
+
+            totalRead += read;
         }
 
-        return output.ToArray();
+        return totalRead;
+    }
+
+    private static WaveStream OpenWaveStream(string audioPath)
+    {
+        var ext = Path.GetExtension(audioPath).ToLowerInvariant();
+        if (ext is ".wav" or ".a_voc")
+        {
+            return new WaveFileReader(audioPath);
+        }
+
+        return new MediaFoundationReader(audioPath);
     }
 
     private static void TranscodeWithLibVlc(string inputPath, string outputWavPath, CancellationToken ct)

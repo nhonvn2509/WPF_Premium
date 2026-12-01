@@ -466,6 +466,17 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
             };
             AutomationProperties.SetAutomationId(subtitleStatusText, "AudioSubtitleStatusText");
 
+            var subtitleProgressBar = new ProgressBar
+            {
+                Height = 4,
+                Minimum = 0,
+                Maximum = 100,
+                Value = 0,
+                Margin = new Thickness(0, 0, 0, 8),
+                Visibility = Visibility.Collapsed
+            };
+            AutomationProperties.SetAutomationId(subtitleProgressBar, "AudioSubtitleProgressBar");
+
             var subtitlePanel = new Border
             {
                 Margin = new Thickness(0, 8, 0, 0),
@@ -490,6 +501,7 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
             subtitleHeader.Children.Add(subtitleTitle);
             subtitleHeader.Children.Add(subtitleStatusText);
             subtitleContainer.Children.Add(subtitleHeader);
+            subtitleContainer.Children.Add(subtitleProgressBar);
             subtitleContainer.Children.Add(subtitleBanner);
             subtitleContainer.Children.Add(subtitleList);
             subtitlePanel.Child = subtitleContainer;
@@ -612,8 +624,16 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
                 subtitleSegments.Clear();
                 activeSubtitle = null;
                 subtitleList.Visibility = Visibility.Collapsed;
-                subtitleBannerText.Text = "Đang giải mã âm thanh & nhận diện offline…";
-                subtitleStatusText.Text = "Đang xử lý…";
+                subtitleProgressBar.IsIndeterminate = true;
+                subtitleProgressBar.Value = 0;
+                subtitleProgressBar.Visibility = Visibility.Visible;
+                subtitleBannerText.Text = "Đang chuẩn bị giải mã âm thanh…";
+                subtitleStatusText.Text = "Đang khởi tạo…";
+
+                static string FormatShortTime(TimeSpan t) =>
+                    t.TotalHours >= 1
+                        ? t.ToString(@"hh\:mm\:ss", CultureInfo.InvariantCulture)
+                        : t.ToString(@"mm\:ss", CultureInfo.InvariantCulture);
 
                 var segProgress = new Progress<SubtitleSegment>(seg =>
                 {
@@ -621,28 +641,53 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
                     subtitleSegments.Add(seg);
                     subtitleList.Visibility = Visibility.Visible;
                     exportSrtButton.IsEnabled = true;
-                    UpdateActiveSubtitle(GetPosition());
+                    subtitleList.ScrollIntoView(seg);
+
+                    if (isAudioPlaying)
+                    {
+                        UpdateActiveSubtitle(GetPosition());
+                    }
+                    else
+                    {
+                        subtitleBannerText.Text = $"[{seg.TimeRangeDisplay}] {seg.Text}";
+                    }
                 });
 
-                var pctProgress = new Progress<int>(pct =>
+                var detailedProgress = new Progress<SubtitleTranscriptionProgress>(p =>
                 {
                     if (_disposed || ct.IsCancellationRequested) return;
-                    subtitleStatusText.Text = $"Đang nhận diện… {pct}%";
+                    if (p.TotalDuration > TimeSpan.Zero)
+                    {
+                        subtitleProgressBar.IsIndeterminate = false;
+                        subtitleProgressBar.Value = p.Percent;
+                        subtitleStatusText.Text = $"{FormatShortTime(p.ProcessedDuration)} / {FormatShortTime(p.TotalDuration)} · {p.Percent}% · {p.SegmentCount} đoạn";
+                    }
+                    else if (p.Percent > 0)
+                    {
+                        subtitleProgressBar.IsIndeterminate = false;
+                        subtitleProgressBar.Value = p.Percent;
+                        subtitleStatusText.Text = $"{p.StageMessage}… {p.Percent}% · {p.SegmentCount} đoạn";
+                    }
+                    else
+                    {
+                        subtitleProgressBar.IsIndeterminate = true;
+                        subtitleStatusText.Text = p.StageMessage;
+                    }
                 });
 
                 try
                 {
-                    var all = await OfflineAudioSubtitleService.TranscribeAsync(path, langTag, null, segProgress, pctProgress, ct);
+                    var all = await OfflineAudioSubtitleService.TranscribeAsync(path, langTag, null, segProgress, detailedProgress, ct);
                     if (!_disposed && !ct.IsCancellationRequested)
                     {
-                        subtitleStatusText.Text = all.Count > 0 ? $"{all.Count} đoạn (offline)" : "Không phát hiện lời nói";
+                        subtitleStatusText.Text = all.Count > 0 ? $"Hoàn tất: {all.Count} đoạn (offline)" : "Không phát hiện lời nói";
                         if (all.Count == 0) subtitleBannerText.Text = "Không phát hiện lời nói trong tệp âm thanh này.";
                         else UpdateActiveSubtitle(GetPosition());
                     }
                 }
                 catch (OperationCanceledException)
                 {
-                    if (!_disposed) subtitleStatusText.Text = "Đã hủy";
+                    if (!_disposed) subtitleStatusText.Text = subtitleSegments.Count > 0 ? $"Đã hủy ({subtitleSegments.Count} đoạn)" : "Đã hủy";
                 }
                 catch (Exception ex)
                 {
@@ -651,7 +696,12 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
                 finally
                 {
                     isGeneratingSubtitles = false;
-                    if (!_disposed) generateSubButton.Content = "Tạo sub";
+                    if (!_disposed)
+                    {
+                        subtitleProgressBar.Visibility = Visibility.Collapsed;
+                        subtitleProgressBar.IsIndeterminate = false;
+                        generateSubButton.Content = "Tạo sub";
+                    }
                 }
             }
 
