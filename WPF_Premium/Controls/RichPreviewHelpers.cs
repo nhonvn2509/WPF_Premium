@@ -72,7 +72,7 @@ internal static class RichPreviewHelpers
         var toolbar = new DockPanel { Margin = new Thickness(8, 6, 8, 6), LastChildFill = false };
         var searchBox = new SearchBox
         {
-            Width = 240,
+            Width = 290,
             Height = 27,
             Placeholder = "Tìm tên hoặc đường dẫn trong gói nén...",
             ToolTip = "Tìm kiếm theo tên hoặc đường dẫn trong gói nén"

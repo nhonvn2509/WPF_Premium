@@ -462,6 +462,8 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
                 Text = string.Empty,
                 FontSize = 12,
                 VerticalAlignment = VerticalAlignment.Center,
+                HorizontalAlignment = HorizontalAlignment.Right,
+                Margin = new Thickness(12, 0, 0, 0),
                 Foreground = host.TryFindBrush("MutedForegroundBrush") ?? Brushes.Gray
             };
             AutomationProperties.SetAutomationId(subtitleStatusText, "AudioSubtitleStatusText");
@@ -571,7 +573,7 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
             {
                 Content = "Phụ đề",
                 Style = host.TryFindStyle("Toggle"),
-                IsChecked = false,
+                IsChecked = !isMidi,
                 Margin = new Thickness(6, 0, 0, 0),
                 Padding = new Thickness(8, 3, 8, 3),
                 ToolTip = "Bật để hiện phụ đề và giải mã giọng nói offline",
@@ -635,44 +637,68 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
                         ? t.ToString(@"hh\:mm\:ss", CultureInfo.InvariantCulture)
                         : t.ToString(@"mm\:ss", CultureInfo.InvariantCulture);
 
+                var uiDispatcher = subtitleProgressBar.Dispatcher;
                 var segProgress = new Progress<SubtitleSegment>(seg =>
                 {
-                    if (_disposed || ct.IsCancellationRequested) return;
-                    subtitleSegments.Add(seg);
-                    subtitleList.Visibility = Visibility.Visible;
-                    exportSrtButton.IsEnabled = true;
-                    subtitleList.ScrollIntoView(seg);
+                    void ApplySegment()
+                    {
+                        if (_disposed || ct.IsCancellationRequested) return;
+                        subtitleSegments.Add(seg);
+                        subtitleList.Visibility = Visibility.Visible;
+                        exportSrtButton.IsEnabled = true;
+                        subtitleList.ScrollIntoView(seg);
 
-                    if (isAudioPlaying)
-                    {
-                        UpdateActiveSubtitle(GetPosition());
+                        if (isAudioPlaying)
+                        {
+                            UpdateActiveSubtitle(GetPosition());
+                        }
+                        else
+                        {
+                            subtitleBannerText.Text = $"[{seg.TimeRangeDisplay}] {seg.Text}";
+                        }
                     }
-                    else
-                    {
-                        subtitleBannerText.Text = $"[{seg.TimeRangeDisplay}] {seg.Text}";
-                    }
+
+                    if (uiDispatcher.CheckAccess()) ApplySegment();
+                    else uiDispatcher.BeginInvoke(ApplySegment);
                 });
 
+                var lastProgressUiTicks = 0L;
+                var lastProgressSegments = -1;
                 var detailedProgress = new Progress<SubtitleTranscriptionProgress>(p =>
                 {
                     if (_disposed || ct.IsCancellationRequested) return;
-                    if (p.TotalDuration > TimeSpan.Zero)
+                    var nowTicks = Environment.TickCount64;
+                    if (p.Percent < 100 && p.SegmentCount == lastProgressSegments && nowTicks - lastProgressUiTicks < 120)
                     {
-                        subtitleProgressBar.IsIndeterminate = false;
-                        subtitleProgressBar.Value = p.Percent;
-                        subtitleStatusText.Text = $"{FormatShortTime(p.ProcessedDuration)} / {FormatShortTime(p.TotalDuration)} · {p.Percent}% · {p.SegmentCount} đoạn";
+                        return;
                     }
-                    else if (p.Percent > 0)
+                    lastProgressUiTicks = nowTicks;
+                    lastProgressSegments = p.SegmentCount;
+
+                    void ApplyProgress()
                     {
-                        subtitleProgressBar.IsIndeterminate = false;
-                        subtitleProgressBar.Value = p.Percent;
-                        subtitleStatusText.Text = $"{p.StageMessage}… {p.Percent}% · {p.SegmentCount} đoạn";
+                        if (_disposed || ct.IsCancellationRequested) return;
+                        if (p.TotalDuration > TimeSpan.Zero)
+                        {
+                            subtitleProgressBar.IsIndeterminate = false;
+                            subtitleProgressBar.Value = p.Percent;
+                            subtitleStatusText.Text = $"{FormatShortTime(p.ProcessedDuration)} / {FormatShortTime(p.TotalDuration)} · {p.Percent}% · {p.SegmentCount} đoạn";
+                        }
+                        else if (p.Percent > 0)
+                        {
+                            subtitleProgressBar.IsIndeterminate = false;
+                            subtitleProgressBar.Value = p.Percent;
+                            subtitleStatusText.Text = $"{p.StageMessage}… {p.Percent}% · {p.SegmentCount} đoạn";
+                        }
+                        else
+                        {
+                            subtitleProgressBar.IsIndeterminate = true;
+                            subtitleStatusText.Text = p.StageMessage;
+                        }
                     }
-                    else
-                    {
-                        subtitleProgressBar.IsIndeterminate = true;
-                        subtitleStatusText.Text = p.StageMessage;
-                    }
+
+                    if (uiDispatcher.CheckAccess()) ApplyProgress();
+                    else uiDispatcher.BeginInvoke(ApplyProgress);
                 });
 
                 try
@@ -705,6 +731,38 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
                 }
             }
 
+            bool TryLoadInstantSubtitles()
+            {
+                var sidecarSrt = OfflineAudioSubtitleService.GetSidecarSrtPath(path);
+                if (File.Exists(sidecarSrt))
+                {
+                    foreach (var seg in SubtitleSegment.ParseSrt(File.ReadAllText(sidecarSrt, Encoding.UTF8)))
+                        subtitleSegments.Add(seg);
+                    if (subtitleSegments.Count > 0)
+                    {
+                        subtitleList.Visibility = Visibility.Visible;
+                        exportSrtButton.IsEnabled = true;
+                        subtitleStatusText.Text = $"{subtitleSegments.Count} đoạn (từ .srt)";
+                        UpdateActiveSubtitle(GetPosition());
+                        return true;
+                    }
+                }
+
+                var langTag = (subtitleLangCombo.SelectedItem as ComboBoxItem)?.Tag as string ?? "auto";
+                if (OfflineAudioSubtitleService.TryGetCached(path, langTag, out var cached) && cached.Count > 0)
+                {
+                    foreach (var seg in cached)
+                        subtitleSegments.Add(seg);
+                    subtitleList.Visibility = Visibility.Visible;
+                    exportSrtButton.IsEnabled = true;
+                    subtitleStatusText.Text = $"Hoàn tất: {cached.Count} đoạn (cache)";
+                    UpdateActiveSubtitle(GetPosition());
+                    return true;
+                }
+
+                return false;
+            }
+
             generateSubButton.Click += async (_, _) =>
             {
                 if (!isMidi)
@@ -719,27 +777,22 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
             {
                 if (isMidi) return;
                 subtitlePanel.Visibility = Visibility.Visible;
-                if (subtitleSegments.Count == 0 && !isGeneratingSubtitles)
+                if (subtitleSegments.Count == 0 && !isGeneratingSubtitles && !TryLoadInstantSubtitles())
                 {
-                    var sidecarSrt = OfflineAudioSubtitleService.GetSidecarSrtPath(path);
-                    if (File.Exists(sidecarSrt))
-                    {
-                        foreach (var seg in SubtitleSegment.ParseSrt(File.ReadAllText(sidecarSrt, Encoding.UTF8)))
-                            subtitleSegments.Add(seg);
-                        if (subtitleSegments.Count > 0)
-                        {
-                            subtitleList.Visibility = Visibility.Visible;
-                            exportSrtButton.IsEnabled = true;
-                            subtitleStatusText.Text = $"{subtitleSegments.Count} đoạn (từ .srt)";
-                            UpdateActiveSubtitle(GetPosition());
-                            return;
-                        }
-                    }
-
                     await RunSubtitleGenerationAsync();
                 }
             };
             subtitleToggle.Unchecked += (_, _) => subtitlePanel.Visibility = Visibility.Collapsed;
+
+            if (!isMidi)
+            {
+                OfflineAudioSubtitleService.WarmUpDefaultModel();
+                subtitlePanel.Visibility = Visibility.Visible;
+                if (!TryLoadInstantSubtitles())
+                {
+                    _ = RunSubtitleGenerationAsync();
+                }
+            }
 
             _timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(100) };
             _timer.Tick += (_, _) =>
@@ -763,9 +816,16 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
             };
             _timer.Start();
 
-            var controls = new WrapPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 12, 0, 0) };
+            var controls = new WrapPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 10, 0, 0) };
             foreach (UIElement el in new UIElement[] { play, stop, skipBack, skipForward, seek, playbackTime, muteBtn, volume, speedCombo, rangeSelectToggle, loopRangeToggle, clearRangeButton, rangeText, subtitleLangCombo, generateSubButton, subtitleToggle, exportSrtButton })
+            {
+                if (el is FrameworkElement fe)
+                {
+                    var m = fe.Margin;
+                    fe.Margin = new Thickness(m.Left, Math.Max(m.Top, 3), m.Right, Math.Max(m.Bottom, 3));
+                }
                 controls.Children.Add(el);
+            }
             Grid.SetRow(controls, 1); _root.Children.Add(controls);
             Grid.SetRow(audioStatus, 2); _root.Children.Add(audioStatus);
             Grid.SetRow(subtitlePanel, 3); _root.Children.Add(subtitlePanel);

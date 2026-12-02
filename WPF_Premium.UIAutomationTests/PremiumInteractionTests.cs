@@ -213,11 +213,11 @@ public sealed class PremiumInteractionTests
                         .FirstOrDefault(e => AutomationProperties.GetAutomationId(e) == "PreviewLoadError");
                     Assert.IsNull(error, $"Unexpected preview error for {binPath}");
 
-                    var textBox = FindLogicalDescendants(preview).OfType<TextBox>()
+                    var textViewer = FindLogicalDescendants(preview).OfType<WPF_Premium.Controls.NotepadTextViewer>()
                         .FirstOrDefault(e => AutomationProperties.GetAutomationId(e) == "PreviewTextContent");
-                    Assert.IsNotNull(textBox, $"Missing text/hex preview for {binPath}");
-                    StringAssert.Contains(textBox.Text, "Nội dung Hex / ASCII:");
-                    StringAssert.Contains(textBox.Text, "192.168.10.15");
+                    Assert.IsNotNull(textViewer, $"Missing text/hex preview for {binPath}");
+                    StringAssert.Contains(textViewer.Text, "GPSIDT_VSAT_01");
+                    StringAssert.Contains(textViewer.Text, "192.168.10.15");
                 }
             });
         }
