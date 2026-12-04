@@ -128,6 +128,45 @@ Các ứng dụng dùng control cần tham chiếu thư viện và gộp `WpfPre
 
 Other components compose WPF primitives with the library's shared compact styles and resource tokens.
 
+### Large and server-side tables
+
+`Table` supports two data-loading paths. Bind `ItemsSource` for externally managed collections, or set `ServerDataSource` to an `ITableDataSource` implementation; do not set both. The provider receives an asynchronous `TableDataQuery` containing offset, page size, search text, searchable columns, sort descriptors, query parameters, and an optional continuation token, and returns a `TableDataPage`. Providers can use the offset or return opaque continuation tokens for cursor/keyset queries. Filtering, sorting, and paging remain provider responsibilities, so database-backed providers can process those operations in the database and avoid materializing the full result set in the UI.
+
+```csharp
+public sealed class OrdersDataSource : ITableDataSource
+{
+    private readonly IOrdersRepository _repository;
+
+    public OrdersDataSource(IOrdersRepository repository) =>
+        _repository = repository;
+
+    public Task<TableDataPage> LoadPageAsync(
+        TableDataQuery query,
+        CancellationToken cancellationToken)
+    {
+        return _repository.LoadPageAsync(
+            query.Offset,
+            query.PageSize,
+            query.SearchText,
+            query.SearchableColumns,
+            query.Sorts,
+            query.Filters,
+            query.ContinuationToken,
+            cancellationToken);
+    }
+}
+```
+
+```xml
+<controls:Table PageSize="200"
+                SearchText="{Binding SearchText}"
+                ServerDataSource="{Binding OrdersDataSource}">
+    <!-- Configure columns as for a regular DataGrid. -->
+</controls:Table>
+```
+
+The control prefetches when roughly one viewport remains, cancels superseded or unloaded requests, and uses row virtualization with recycling. Each server page is appended with a single collection reset notification, so the bound view refreshes once per batch rather than once per row. The provider should use cancellable async I/O and stable ordering, and should report `HasMore` accurately; `TotalCount` is optional. Loaded batches are retained for scroll-back, so applications should choose a sensible `PageSize` and avoid eagerly materializing the full source. `DataTableControl.DataSource` enables the same provider mode and hides its page navigator. Its existing `Query`/ADO.NET pagination mode remains available when no provider is assigned. For applications that already own an incremental collection, `Table.IncrementalLoadHandler` lets the control manage the near-bottom request while the application continues to own the collection and query state.
+
 ## Điều khiển tùy chỉnh
 
 Khai báo không gian tên thư viện trong XAML:

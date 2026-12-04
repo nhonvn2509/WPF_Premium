@@ -601,12 +601,19 @@
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
                 <StackPanel>
                     <TextBlock Text="Bảng / Chú giải / Khung chờ" FontWeight="SemiBold" Margin="0,0,0,12" />
-                    <controls:Table x:Name="Table" Style="{StaticResource Table}" Height="330" Margin="0,0,0,12">
+                    <controls:Table x:Name="Table" Style="{StaticResource Table}" Height="330" Margin="0,0,0,4"
+                                    AutomationProperties.AutomationId="ServerDataTable"
+                                    PageSize="3">
                         <controls:Table.Columns>
-                            <DataGridTextColumn Header="Tên" Binding="{Binding Name}" Width="*" />
-                            <DataGridTextColumn Header="Trạng thái" Binding="{Binding Status}" Width="*" />
+                            <DataGridTextColumn Header="Tên" Binding="{Binding Name}" SortMemberPath="Name" Width="*" />
+                            <DataGridTextColumn Header="Trạng thái" Binding="{Binding Status}" SortMemberPath="Status" Width="*" />
                         </controls:Table.Columns>
                     </controls:Table>
+                    <TextBlock x:Name="ServerTableSummary"
+                               AutomationProperties.AutomationId="ServerTableSummary"
+                               Text="Đang chờ tải dữ liệu..."
+                               Foreground="{DynamicResource MutedForegroundBrush}"
+                               Margin="0,0,0,8" />
                     <Button Content="Di chuột để xem chú giải" ToolTip="Chú giải theo giao diện WPF."
                             Style="{StaticResource ButtonOutline}" HorizontalAlignment="Left" Margin="0,0,0,12" />
                     <Border Style="{StaticResource Skeleton}" Height="14" Width="220" HorizontalAlignment="Left" />

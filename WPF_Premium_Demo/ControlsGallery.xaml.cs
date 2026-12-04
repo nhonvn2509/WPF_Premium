@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -67,17 +68,28 @@ public partial class ControlsGallery : UserControl
             new OfflineMapLocation(21.0368, 105.8342, "Lăng Chủ tịch Hồ Chí Minh", "lang-bac"),
             new OfflineMapLocation(21.0245, 105.8412, "Nhà hát Lớn Hà Nội", "nha-hat-lon")
         };
-        Table.ItemsSource = new[]
+        var demoRows = new[]
         {
-            new { Name = "Ngăn xếp", Status = "Sẵn sàng" },
-            new { Name = "Lịch", Status = "Sẵn sàng" },
-            new { Name = "Cây điều hướng", Status = "Đang xem xét" },
-            new { Name = "Thanh công cụ", Status = "Sẵn sàng" },
-            new { Name = "Bảng dữ liệu", Status = "Đã cập nhật" },
-            new { Name = "Nhãn trạng thái", Status = "Sẵn sàng" },
-            new { Name = "Tiến trình nhiều bước", Status = "Đang xử lý" },
-            new { Name = "Bản đồ ngoại tuyến", Status = "Sẵn sàng" }
+            new DemoTableRow("Ngăn xếp", "Sẵn sàng"),
+            new DemoTableRow("Lịch", "Sẵn sàng"),
+            new DemoTableRow("Cây điều hướng", "Đang xem xét"),
+            new DemoTableRow("Thanh công cụ", "Sẵn sàng"),
+            new DemoTableRow("Bảng dữ liệu", "Đã cập nhật"),
+            new DemoTableRow("Nhãn trạng thái", "Sẵn sàng"),
+            new DemoTableRow("Tiến trình nhiều bước", "Đang xử lý"),
+            new DemoTableRow("Bản đồ ngoại tuyến", "Sẵn sàng")
         };
+        demoRows = demoRows.Concat(Enumerable.Range(1, 32)
+            .Select(index => new DemoTableRow($"Bản ghi mẫu {index:000}", "Sẵn sàng")))
+            .ToArray();
+        Table.SearchableColumns.Add(nameof(DemoTableRow.Name));
+        Table.SortableColumns.Add(nameof(DemoTableRow.Name));
+        Table.SortableColumns.Add(nameof(DemoTableRow.Status));
+        Table.ServerDataSource = new DemoTableDataSource(demoRows);
+        Table.PageLoaded += (_, args) =>
+            ServerTableSummary.Text = $"{args.LoadedItemCount} bản ghi đã tải";
+        Table.LoadFailed += (_, args) =>
+            ServerTableSummary.Text = $"Lỗi tải dữ liệu: {args.Exception.Message}";
         FrameworkPicker.ItemsSource = new[] { "WPF", "WinUI", "Avalonia" };
         TechnologyMultiSelect.ItemsSource = new[] { "WPF", "WinUI", "Avalonia", "Blazor", "MAUI" };
         ToolbarFontPicker.ItemsSource = new[] { "Aptos", "Arial", "Calibri", "Times New Roman" };
@@ -639,5 +651,52 @@ public partial class ControlsGallery : UserControl
         var owner = Window.GetWindow(this)
             ?? throw new InvalidOperationException("The component gallery must be hosted in a Window.");
         ToastService.Show(owner, $"Đã chọn: {action}.", ToastKind.Success);
+    }
+
+    private sealed record DemoTableRow(string Name, string Status);
+
+    private sealed class DemoTableDataSource(IReadOnlyList<DemoTableRow> rows) : ITableDataSource
+    {
+        public async Task<TableDataPage> LoadPageAsync(
+            TableDataQuery query,
+            CancellationToken cancellationToken)
+        {
+            await Task.Delay(20, cancellationToken);
+            IEnumerable<DemoTableRow> filteredRows = rows;
+            if (!string.IsNullOrWhiteSpace(query.SearchText))
+            {
+                var term = query.SearchText.Trim();
+                filteredRows = filteredRows.Where(row =>
+                    query.SearchableColumns.Contains(nameof(DemoTableRow.Name), StringComparer.OrdinalIgnoreCase) &&
+                    row.Name.Contains(term, StringComparison.OrdinalIgnoreCase) ||
+                    query.SearchableColumns.Contains(nameof(DemoTableRow.Status), StringComparer.OrdinalIgnoreCase) &&
+                    row.Status.Contains(term, StringComparison.OrdinalIgnoreCase));
+            }
+
+            var orderedRows = filteredRows;
+            foreach (var sort in query.Sorts)
+            {
+                orderedRows = (sort.ColumnName, sort.Direction) switch
+                {
+                    (nameof(DemoTableRow.Name), ListSortDirection.Ascending) =>
+                        orderedRows.OrderBy(row => row.Name, StringComparer.OrdinalIgnoreCase),
+                    (nameof(DemoTableRow.Name), ListSortDirection.Descending) =>
+                        orderedRows.OrderByDescending(row => row.Name, StringComparer.OrdinalIgnoreCase),
+                    (nameof(DemoTableRow.Status), ListSortDirection.Ascending) =>
+                        orderedRows.OrderBy(row => row.Status, StringComparer.OrdinalIgnoreCase),
+                    (nameof(DemoTableRow.Status), ListSortDirection.Descending) =>
+                        orderedRows.OrderByDescending(row => row.Status, StringComparer.OrdinalIgnoreCase),
+                    _ => orderedRows
+                };
+            }
+
+            var result = orderedRows.ToArray();
+            var page = result
+                .Skip(query.Offset)
+                .Take(query.PageSize)
+                .Cast<object>()
+                .ToArray();
+            return new TableDataPage(page, query.Offset + page.Length < result.Length, result.Length);
+        }
     }
 }

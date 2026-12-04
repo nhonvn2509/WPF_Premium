@@ -4,7 +4,6 @@
     <ProjectReference Include="..\WPF_Premium.Core\WPF_Premium.Core.csproj" />
     <Compile Include="..\WPF_Premium\Controls\OfflineMapControl.xaml.cs" Link="Controls\OfflineMapControl.xaml.cs" />
     <Compile Include="..\WPF_Premium\Controls\OfflineMapLocation.cs" Link="Controls\OfflineMapLocation.cs" />
-    <Compile Include="InternalsVisibleTo.cs" />
     <Page Include="..\WPF_Premium\Controls\OfflineMapControl.xaml" Link="Controls\OfflineMapControl.xaml" />
     <EmbeddedResource Include="..\WPF_Premium\Assets\WorldMap\**\*" Link="Assets\WorldMap\%(RecursiveDir)%(Filename)%(Extension)" />
     <Content Include="..\WPF_Premium\Assets\WorldMap\**\*"

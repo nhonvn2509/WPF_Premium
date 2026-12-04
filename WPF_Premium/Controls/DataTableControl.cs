@@ -58,6 +58,13 @@ public sealed class DataTableControl : UserControl
             typeof(DataTableControl),
             new FrameworkPropertyMetadata(1, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnCurrentPageChanged));
 
+    public static readonly DependencyProperty DataSourceProperty =
+        DependencyProperty.Register(
+            nameof(DataSource),
+            typeof(ITableDataSource),
+            typeof(DataTableControl),
+            new PropertyMetadata(null, OnDataSourceChanged));
+
     public ObservableCollection<DataGridColumn> Columns { get; } = new();
     public ObservableCollection<string> SearchableColumns { get; } = new();
     public ObservableCollection<string> SortableColumns { get; } = new();
@@ -98,7 +105,11 @@ public sealed class DataTableControl : UserControl
         _table.SetResourceReference(FrameworkElement.StyleProperty, "Table");
         AutomationProperties.SetAutomationId(_table, "DataTableGrid");
         _table.Sorting += Table_Sorting;
+        _table.PageLoaded += Table_PageLoaded;
+        _table.LoadFailed += Table_LoadFailed;
         Columns.CollectionChanged += Columns_CollectionChanged;
+        SearchableColumns.CollectionChanged += SearchableColumns_CollectionChanged;
+        SortableColumns.CollectionChanged += SortableColumns_CollectionChanged;
 
         _pagination = new Pagination
         {
@@ -141,6 +152,11 @@ public sealed class DataTableControl : UserControl
     public string Query { get; set; } = string.Empty;
     public string? CountQuery { get; set; }
     public DataTableSqlDialect SqlDialect { get; set; } = DataTableSqlDialect.SqlServer;
+    public ITableDataSource? DataSource
+    {
+        get => (ITableDataSource?)GetValue(DataSourceProperty);
+        set => SetValue(DataSourceProperty, value);
+    }
 
     public string SearchText
     {
@@ -166,6 +182,15 @@ public sealed class DataTableControl : UserControl
 
     public async Task RefreshAsync(CancellationToken cancellationToken = default)
     {
+        if (DataSource is not null)
+        {
+            ConfigureProviderMode();
+            _errorText.Visibility = Visibility.Collapsed;
+            _summary.Text = "Đang tải dữ liệu...";
+            await _table.RefreshAsync(cancellationToken);
+            return;
+        }
+
         _activeLoad?.Cancel();
         var loadCancellation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         _activeLoad = loadCancellation;
@@ -256,7 +281,23 @@ public sealed class DataTableControl : UserControl
     {
         var control = (DataTableControl)d;
         control.CurrentPage = 1;
+        if (control.DataSource is not null)
+        {
+            control._table.PageSize = (int)e.NewValue;
+            return;
+        }
         control.QueueRefresh();
+    }
+
+    private static void OnDataSourceChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var control = (DataTableControl)d;
+        control._activeLoad?.Cancel();
+        control.ConfigureProviderMode();
+        if (e.NewValue is null)
+        {
+            control.QueueRefresh();
+        }
     }
 
     private static void OnCurrentPageChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -290,6 +331,58 @@ public sealed class DataTableControl : UserControl
         }
     }
 
+    private void SearchableColumns_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
+        SyncColumns(SearchableColumns, _table.SearchableColumns);
+
+    private void SortableColumns_CollectionChanged(object? sender, NotifyCollectionChangedEventArgs e) =>
+        SyncColumns(SortableColumns, _table.SortableColumns);
+
+    private void ConfigureProviderMode()
+    {
+        var enabled = DataSource is not null;
+        _pagination.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible;
+        if (!enabled)
+        {
+            _table.ServerDataSource = null;
+            return;
+        }
+
+        _table.PageSize = PageSize;
+        _table.SearchText = SearchText;
+        _table.QueryParameters = QueryParameters;
+        SyncColumns(SearchableColumns, _table.SearchableColumns);
+        SyncColumns(SortableColumns, _table.SortableColumns);
+        _table.ServerDataSource = DataSource;
+    }
+
+    private static void SyncColumns(
+        IEnumerable<string> source,
+        ObservableCollection<string> destination)
+    {
+        destination.Clear();
+        foreach (var column in source)
+        {
+            destination.Add(column);
+        }
+    }
+
+    private void Table_PageLoaded(object? sender, TablePageLoadedEventArgs e)
+    {
+        TotalItems = e.TotalCount ?? e.LoadedItemCount;
+        _summary.Text = e.TotalCount.HasValue
+            ? $"{e.TotalCount.Value:N0} bản ghi"
+            : $"{e.LoadedItemCount:N0} bản ghi đã tải";
+        _errorText.Visibility = Visibility.Collapsed;
+    }
+
+    private void Table_LoadFailed(object? sender, TableLoadFailedEventArgs e)
+    {
+        _summary.Text = "Không thể tải dữ liệu";
+        _errorText.Text = e.Exception.Message;
+        _errorText.Visibility = Visibility.Visible;
+        LoadFailed?.Invoke(this, new DataTableLoadFailedEventArgs(e.Exception));
+    }
+
     private void SearchBox_TextChanged(object? sender, EventArgs e)
     {
         SearchText = _searchBox.Text;
@@ -316,6 +409,11 @@ public sealed class DataTableControl : UserControl
 
     private void Table_Sorting(object? sender, DataGridSortingEventArgs e)
     {
+        if (DataSource is not null)
+        {
+            return;
+        }
+
         e.Handled = true;
         var columnName = e.Column.SortMemberPath;
         if (string.IsNullOrWhiteSpace(columnName) ||

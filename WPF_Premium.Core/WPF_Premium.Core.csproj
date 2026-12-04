@@ -37,6 +37,7 @@
     <Compile Include="..\WPF_Premium\Controls\StepBar.cs" Link="Controls\StepBar.cs" />
     <Compile Include="..\WPF_Premium\Controls\StatCard.cs" Link="Controls\StatCard.cs" />
     <Compile Include="..\WPF_Premium\Controls\Table.cs" Link="Controls\Table.cs" />
+    <Compile Include="..\WPF_Premium\Controls\ServerTableDataSource.cs" Link="Controls\ServerTableDataSource.cs" />
     <Compile Include="..\WPF_Premium\Controls\TagInput.cs" Link="Controls\TagInput.cs" />
     <Compile Include="..\WPF_Premium\Controls\TimelineControl.cs" Link="Controls\TimelineControl.cs" />
     <Compile Include="..\WPF_Premium\Controls\ToastService.cs" Link="Controls\ToastService.cs" />
