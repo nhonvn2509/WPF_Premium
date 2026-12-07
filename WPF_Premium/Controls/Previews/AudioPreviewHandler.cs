@@ -558,28 +558,17 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
             subtitleLangCombo.SelectedIndex = 0;
             AutomationProperties.SetAutomationId(subtitleLangCombo, "AudioSubtitleLanguageCombo");
 
-            var generateSubButton = new Button
+            var generateSubToggle = new ToggleButton
             {
                 Content = "Tạo sub",
-                Style = outlineStyle,
+                Style = toggleStyle,
                 Margin = new Thickness(6, 0, 0, 0),
                 Padding = new Thickness(10, 3, 10, 3),
-                ToolTip = "Nhận diện giọng nói hoàn toàn offline bằng Whisper",
-                IsEnabled = !isMidi
-            };
-            AutomationProperties.SetAutomationId(generateSubButton, "AudioSubtitleGenerateButton");
-
-            var subtitleToggle = new ToggleButton
-            {
-                Content = "Phụ đề",
-                Style = host.TryFindStyle("Toggle"),
+                ToolTip = "Bật để tạo và hiển thị phụ đề offline; tắt để dừng và ẩn phụ đề",
                 IsChecked = !isMidi,
-                Margin = new Thickness(6, 0, 0, 0),
-                Padding = new Thickness(8, 3, 8, 3),
-                ToolTip = "Bật để hiện phụ đề và giải mã giọng nói offline",
                 IsEnabled = !isMidi
             };
-            AutomationProperties.SetAutomationId(subtitleToggle, "AudioSubtitleToggle");
+            AutomationProperties.SetAutomationId(generateSubToggle, "AudioSubtitleToggle");
 
             var exportSrtButton = new Button
             {
@@ -609,6 +598,7 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
             };
 
             var isGeneratingSubtitles = false;
+            var isSubtitleGenerationIncomplete = false;
             async Task RunSubtitleGenerationAsync()
             {
                 if (isMidi || _disposed) return;
@@ -621,7 +611,7 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
 
                 var langTag = (subtitleLangCombo.SelectedItem as ComboBoxItem)?.Tag as string ?? "auto";
                 isGeneratingSubtitles = true;
-                generateSubButton.Content = "Hủy sub";
+                isSubtitleGenerationIncomplete = true;
                 exportSrtButton.IsEnabled = false;
                 subtitleSegments.Clear();
                 activeSubtitle = null;
@@ -706,6 +696,7 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
                     var all = await OfflineAudioSubtitleService.TranscribeAsync(path, langTag, null, segProgress, detailedProgress, ct);
                     if (!_disposed && !ct.IsCancellationRequested)
                     {
+                        isSubtitleGenerationIncomplete = false;
                         subtitleStatusText.Text = all.Count > 0 ? $"Hoàn tất: {all.Count} đoạn (offline)" : "Không phát hiện lời nói";
                         if (all.Count == 0) subtitleBannerText.Text = "Không phát hiện lời nói trong tệp âm thanh này.";
                         else UpdateActiveSubtitle(GetPosition());
@@ -717,6 +708,7 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
                 }
                 catch (Exception ex)
                 {
+                    isSubtitleGenerationIncomplete = false;
                     if (!_disposed) { subtitleStatusText.Text = "Lỗi nhận diện"; subtitleBannerText.Text = ex.Message; }
                 }
                 finally
@@ -726,7 +718,10 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
                     {
                         subtitleProgressBar.Visibility = Visibility.Collapsed;
                         subtitleProgressBar.IsIndeterminate = false;
-                        generateSubButton.Content = "Tạo sub";
+                        if (generateSubToggle.IsChecked == true && isSubtitleGenerationIncomplete)
+                        {
+                            _ = RunSubtitleGenerationAsync();
+                        }
                     }
                 }
             }
@@ -763,31 +758,29 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
                 return false;
             }
 
-            generateSubButton.Click += async (_, _) =>
-            {
-                if (!isMidi)
-                {
-                    subtitlePanel.Visibility = Visibility.Visible;
-                    subtitleToggle.IsChecked = true;
-                }
-                await RunSubtitleGenerationAsync();
-            };
-
-            subtitleToggle.Checked += async (_, _) =>
+            generateSubToggle.Checked += async (_, _) =>
             {
                 if (isMidi) return;
                 subtitlePanel.Visibility = Visibility.Visible;
-                if (subtitleSegments.Count == 0 && !isGeneratingSubtitles && !TryLoadInstantSubtitles())
+                if (!isGeneratingSubtitles &&
+                    (isSubtitleGenerationIncomplete ||
+                     (subtitleSegments.Count == 0 && !TryLoadInstantSubtitles())))
                 {
                     await RunSubtitleGenerationAsync();
                 }
             };
-            subtitleToggle.Unchecked += (_, _) => subtitlePanel.Visibility = Visibility.Collapsed;
+            generateSubToggle.Unchecked += (_, _) =>
+            {
+                subtitlePanel.Visibility = Visibility.Collapsed;
+                _subtitleCts?.Cancel();
+            };
 
             if (!isMidi)
             {
                 OfflineAudioSubtitleService.WarmUpDefaultModel();
-                subtitlePanel.Visibility = Visibility.Visible;
+                subtitlePanel.Visibility = generateSubToggle.IsChecked == true
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
                 if (!TryLoadInstantSubtitles())
                 {
                     _ = RunSubtitleGenerationAsync();
@@ -817,7 +810,7 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
             _timer.Start();
 
             var controls = new WrapPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 10, 0, 0) };
-            foreach (UIElement el in new UIElement[] { play, stop, skipBack, skipForward, seek, playbackTime, muteBtn, volume, speedCombo, rangeSelectToggle, loopRangeToggle, clearRangeButton, rangeText, subtitleLangCombo, generateSubButton, subtitleToggle, exportSrtButton })
+            foreach (UIElement el in new UIElement[] { play, stop, skipBack, skipForward, seek, playbackTime, muteBtn, volume, speedCombo, rangeSelectToggle, loopRangeToggle, clearRangeButton, rangeText, subtitleLangCombo, generateSubToggle, exportSrtButton })
             {
                 if (el is FrameworkElement fe)
                 {
