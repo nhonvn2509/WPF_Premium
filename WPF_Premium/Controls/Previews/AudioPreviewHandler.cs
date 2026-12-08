@@ -410,7 +410,7 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
 
             var subtitleBannerText = new TextBlock
             {
-                Text = "Chưa có phụ đề. Nhấn \"Phụ đề\" để nhận diện offline (EN / ZH).",
+                Text = "Phụ đề đang tắt. Bật công tắc để nhận diện offline (EN / ZH).",
                 FontSize = 15,
                 FontWeight = FontWeights.SemiBold,
                 TextAlignment = TextAlignment.Center,
@@ -561,15 +561,27 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
 
             var subtitleToggle = new ToggleButton
             {
-                Content = "Phụ đề",
+                Content = "Bật phụ đề",
                 Style = host.TryFindStyle("Toggle"),
                 IsChecked = false,
                 Margin = new Thickness(6, 0, 0, 0),
                 Padding = new Thickness(8, 3, 8, 3),
-                ToolTip = "Bật để hiện phụ đề và giải mã giọng nói offline",
+                ToolTip = "Bật để tạo và hiển thị phụ đề offline",
                 IsEnabled = !isMidi
             };
             AutomationProperties.SetAutomationId(subtitleToggle, "AudioSubtitleToggle");
+            AutomationProperties.SetName(subtitleToggle, "Bật phụ đề");
+
+            void UpdateSubtitleToggleLabel()
+            {
+                var enabled = subtitleToggle.IsChecked == true;
+                var label = enabled ? "Tắt phụ đề" : "Bật phụ đề";
+                subtitleToggle.Content = label;
+                subtitleToggle.ToolTip = enabled
+                    ? "Tắt phụ đề và hủy quá trình nhận diện nếu đang chạy"
+                    : "Bật để tạo và hiển thị phụ đề offline";
+                AutomationProperties.SetName(subtitleToggle, label);
+            }
 
             var exportSrtButton = new Button
             {
@@ -604,7 +616,7 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
 
             async Task RunSubtitleGenerationAsync()
             {
-                if (isMidi || _disposed) return;
+                if (isMidi || _disposed || subtitleToggle.IsChecked != true) return;
                 if (isGeneratingSubtitles) { _subtitleCts?.Cancel(); return; }
 
                 _subtitleCts?.Cancel();
@@ -756,6 +768,7 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
 
             async Task StartSubtitleGenerationAsync()
             {
+                if (isMidi || _disposed || subtitleToggle.IsChecked != true) return;
                 var task = RunSubtitleGenerationAsync();
                 subtitleGenerationTask = task;
                 await task;
@@ -782,9 +795,14 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
                 }
             }
 
-            subtitleToggle.Checked += async (_, _) => await EnableSubtitlesAsync();
+            subtitleToggle.Checked += async (_, _) =>
+            {
+                UpdateSubtitleToggleLabel();
+                await EnableSubtitlesAsync();
+            };
             subtitleToggle.Unchecked += (_, _) =>
             {
+                UpdateSubtitleToggleLabel();
                 subtitlePanel.Visibility = Visibility.Collapsed;
                 subtitleLangCombo.Visibility = Visibility.Collapsed;
                 exportSrtButton.Visibility = Visibility.Collapsed;
