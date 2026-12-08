@@ -698,6 +698,7 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
                     var all = await OfflineAudioSubtitleService.TranscribeAsync(path, langTag, null, segProgress, detailedProgress, ct);
                     if (!_disposed && !ct.IsCancellationRequested)
                     {
+                        isSubtitleGenerationIncomplete = false;
                         subtitleStatusText.Text = all.Count > 0 ? $"Hoàn tất: {all.Count} đoạn (offline)" : "Không phát hiện lời nói";
                         if (all.Count == 0) subtitleBannerText.Text = "Không phát hiện lời nói trong tệp âm thanh này.";
                         else UpdateActiveSubtitle(GetPosition());
@@ -709,6 +710,7 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
                 }
                 catch (Exception ex)
                 {
+                    isSubtitleGenerationIncomplete = false;
                     if (!_disposed) { subtitleStatusText.Text = "Lỗi nhận diện"; subtitleBannerText.Text = ex.Message; }
                 }
                 finally
