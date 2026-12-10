@@ -30,6 +30,10 @@ public static class OfflineAudioSubtitleService
     private static readonly ConcurrentDictionary<string, Lazy<WhisperFactory>> FactoryCache = new(StringComparer.OrdinalIgnoreCase);
     private static readonly ConcurrentDictionary<string, CachedTranscript> TranscriptCache = new(StringComparer.OrdinalIgnoreCase);
     private static readonly SemaphoreSlim TranscriptionGate = new(1, 1);
+    private static readonly object NativeLibraryLock = new();
+    private static readonly List<IntPtr> LoadedNativeLibraries = [];
+    private static IntPtr _nativeDirectoryCookie;
+    private static string? _configuredNativeLibraryPath;
     private static readonly Lazy<LibVLCSharp.Shared.LibVLC> SharedTranscodeVlc = new(() =>
     {
         LibVLCSharp.Shared.Core.Initialize();
@@ -387,43 +391,89 @@ public static class OfflineAudioSubtitleService
 
     private static void EnsureNativeLibraryConfigured()
     {
-        if (!string.IsNullOrWhiteSpace(RuntimeOptions.LibraryPath) && File.Exists(RuntimeOptions.LibraryPath))
+        lock (NativeLibraryLock)
         {
-            return;
-        }
-
-        var baseDir = AppContext.BaseDirectory;
-        string[] candidates =
-        [
-            Path.Combine(baseDir, "runtimes", "win-x64", "whisper.dll"),
-            Path.Combine(baseDir, "runtimes", "win-x64", "native", "whisper.dll"),
-            Path.Combine(baseDir, "whisper.dll")
-        ];
-
-        foreach (var candidate in candidates)
-        {
-            if (!File.Exists(candidate))
+            var baseDir = AppContext.BaseDirectory;
+            var currentPath = RuntimeOptions.LibraryPath;
+            var candidates = new[]
             {
-                continue;
+                currentPath,
+                Path.Combine(baseDir, "runtimes", "win-x64", "whisper.dll"),
+                Path.Combine(baseDir, "runtimes", "win-x64", "native", "whisper.dll"),
+                Path.Combine(baseDir, "whisper.dll")
+            };
+            var libraryPath = candidates
+                .Where(path => !string.IsNullOrWhiteSpace(path) && File.Exists(path))
+                .Select(path => Path.GetFullPath(path!))
+                .FirstOrDefault();
+
+            if (libraryPath is null)
+            {
+                throw new FileNotFoundException(
+                    "Không tìm thấy Whisper native library cho win-x64. Cần có runtimes\\win-x64\\whisper.dll cạnh ứng dụng.");
             }
 
-            var nativeDir = Path.GetDirectoryName(candidate);
-            if (!string.IsNullOrEmpty(nativeDir))
+            if (string.Equals(_configuredNativeLibraryPath, libraryPath, StringComparison.OrdinalIgnoreCase))
             {
-                foreach (var dep in new[] { "ggml-base-whisper.dll", "ggml-cpu-whisper.dll", "ggml-whisper.dll" })
+                return;
+            }
+
+            if (!OperatingSystem.IsWindows() || !Environment.Is64BitProcess)
+            {
+                throw new PlatformNotSupportedException(
+                    "Whisper native runtime được đóng gói cho tiến trình Windows x64.");
+            }
+
+            var nativeDir = Path.GetDirectoryName(libraryPath)!;
+            if (!SetDefaultDllDirectories(LoadLibrarySearchDefaultDirs))
+            {
+                throw new System.ComponentModel.Win32Exception(
+                    Marshal.GetLastWin32Error(),
+                    "Không thể cấu hình thư mục tìm kiếm DLL cho Whisper.");
+            }
+
+            if (_nativeDirectoryCookie == IntPtr.Zero)
+            {
+                _nativeDirectoryCookie = AddDllDirectory(nativeDir);
+                if (_nativeDirectoryCookie == IntPtr.Zero)
                 {
-                    var depPath = Path.Combine(nativeDir, dep);
-                    if (File.Exists(depPath))
-                    {
-                        NativeLibrary.TryLoad(depPath, out _);
-                    }
+                    throw new System.ComponentModel.Win32Exception(
+                        Marshal.GetLastWin32Error(),
+                        $"Không thể thêm thư mục DLL Whisper: {nativeDir}");
                 }
             }
 
-            RuntimeOptions.LibraryPath = candidate;
-            return;
+            foreach (var dependency in new[]
+                     {
+                         "ggml-base-whisper.dll",
+                         "ggml-cpu-whisper.dll",
+                         "ggml-whisper.dll"
+                     })
+            {
+                var dependencyPath = Path.Combine(nativeDir, dependency);
+                if (!File.Exists(dependencyPath))
+                {
+                    throw new FileNotFoundException(
+                        $"Thiếu dependency native của Whisper: {dependencyPath}",
+                        dependencyPath);
+                }
+
+                LoadedNativeLibraries.Add(NativeLibrary.Load(dependencyPath));
+            }
+
+            RuntimeOptions.LibraryPath = libraryPath;
+            _configuredNativeLibraryPath = libraryPath;
         }
     }
+
+    private const uint LoadLibrarySearchDefaultDirs = 0x00001000;
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetDefaultDllDirectories(uint directoryFlags);
+
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr AddDllDirectory(string newDirectory);
 
     private static string NormalizeLanguageCode(string? languageCode) =>
         languageCode?.Trim().ToLowerInvariant() switch
