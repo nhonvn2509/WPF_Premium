@@ -1038,20 +1038,8 @@ public partial class OfflineMapControl : UserControl, IDisposable
 
     private static string? FindBundledWorldMapAssetPath(string folder, string fileName)
     {
-        var baseDirs = new[]
-        {
-            AppContext.BaseDirectory,
-            Path.GetDirectoryName(typeof(OfflineMapControl).Assembly.Location)
-        };
-
-        foreach (var baseDir in baseDirs)
-        {
-            if (string.IsNullOrWhiteSpace(baseDir)) continue;
-            var candidate = Path.Combine(baseDir, "Assets", "WorldMap", folder, fileName);
-            if (File.Exists(candidate)) return candidate;
-        }
-
-        return null;
+        var candidate = Path.Combine(AppContext.BaseDirectory, "Assets", "WorldMap", folder, fileName);
+        return File.Exists(candidate) ? candidate : null;
     }
 
     private static bool AreShapeFilesReady(string directory, string fileName, string[] extensions)
