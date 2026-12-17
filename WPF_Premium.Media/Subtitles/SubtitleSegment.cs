@@ -14,6 +14,8 @@ public sealed record SubtitleSegment(
     string Text,
     string? DetectedLanguage = null)
 {
+    public string? VietnameseText { get; init; }
+
     public string TimeRangeDisplay => $"{FormatShort(Start)} → {FormatShort(End)}";
 
     private static string FormatShort(TimeSpan t) =>

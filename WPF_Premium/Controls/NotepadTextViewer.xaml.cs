@@ -19,6 +19,8 @@ public partial class NotepadTextViewer : UserControl
     private string? _currentExtension;
     private string _activeEncodingKey = "UTF-8";
     private ContextMenu? _encodingMenu;
+    private readonly OfflineTranslationService _translationService = new();
+    private long _translationRequestId;
 
     static NotepadTextViewer()
     {
@@ -33,10 +35,71 @@ public partial class NotepadTextViewer : UserControl
         Editor.Options.EnableHyperlinks = false;
         Editor.TextArea.Caret.PositionChanged += (_, _) => UpdateStatusBar();
         Editor.TextArea.SelectionChanged += (_, _) => UpdateStatusBar();
+        Editor.ContextMenu = BuildTextContextMenu();
         Editor.TextChanged += (_, _) => UpdateStatusBar();
         ApplyEditorAppearance();
         UpdateStatusBar();
     }
+
+    private ContextMenu BuildTextContextMenu()
+    {
+        var menu = new ContextMenu();
+        var copy = new MenuItem { Header = "Sao chép" };
+        copy.Click += (_, _) => CopySelectedOrAll();
+        var translate = new MenuItem { Header = "Dịch sang tiếng Việt" };
+        translate.Click += async (_, _) =>
+        {
+            var selected = Editor.SelectedText;
+            if (!string.IsNullOrWhiteSpace(selected))
+            {
+                await ShowTranslationPopupAsync(selected);
+            }
+        };
+        menu.Opened += (_, _) =>
+        {
+            translate.IsEnabled = !string.IsNullOrWhiteSpace(Editor.SelectedText);
+            copy.IsEnabled = !string.IsNullOrEmpty(Editor.SelectedText);
+        };
+        menu.Items.Add(copy);
+        menu.Items.Add(translate);
+        return menu;
+    }
+
+    private async Task ShowTranslationPopupAsync(string selectedText)
+    {
+        var requestId = Interlocked.Increment(ref _translationRequestId);
+        TranslationSourceText.Text = selectedText;
+        TranslationResultText.Text = "Đang dịch…";
+        TranslationPopup.IsOpen = true;
+
+        try
+        {
+            var result = await _translationService.TranslateAsync(selectedText);
+            if (requestId == Volatile.Read(ref _translationRequestId))
+            {
+                TranslationResultText.Text = result;
+            }
+        }
+        catch (Exception ex)
+        {
+            if (requestId == Volatile.Read(ref _translationRequestId))
+            {
+                TranslationResultText.Text = "Không thể dịch: " + ex.Message;
+            }
+        }
+    }
+
+    private void CopyTranslationPopup_Click(object sender, RoutedEventArgs e)
+    {
+        var translation = TranslationResultText.Text;
+        if (!string.IsNullOrWhiteSpace(translation) && translation != "Đang dịch…"
+            && !translation.StartsWith("Không thể dịch:", StringComparison.Ordinal))
+        {
+            Clipboard.SetText(translation);
+        }
+    }
+
+    private void CloseTranslationPopup_Click(object sender, RoutedEventArgs e) => TranslationPopup.IsOpen = false;
 
     public string Text
     {

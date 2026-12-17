@@ -249,5 +249,47 @@
                            Text="Windows (CR LF)" />
             </DockPanel>
         </Border>
+
+        <Popup x:Name="TranslationPopup"
+               Placement="MousePoint"
+               AllowsTransparency="True"
+               StaysOpen="False"
+               PopupAnimation="Fade">
+            <Border Width="360"
+                    MaxHeight="300"
+                    Padding="14"
+                    Background="{DynamicResource PopoverBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.22" />
+                </Border.Effect>
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                        <TextBlock Text="Dịch sang tiếng Việt" FontWeight="SemiBold" FontSize="14"
+                                   VerticalAlignment="Center" />
+                        <Button DockPanel.Dock="Right" Content="×" Width="26" Height="26" Padding="0"
+                                ToolTip="Đóng" Click="CloseTranslationPopup_Click" />
+                    </DockPanel>
+                    <TextBlock x:Name="TranslationSourceText" Grid.Row="1" MaxHeight="72"
+                               TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                               Foreground="{DynamicResource MutedForegroundBrush}"
+                               Margin="0,0,0,8" />
+                    <ScrollViewer Grid.Row="2" MaxHeight="150" VerticalScrollBarVisibility="Auto">
+                        <TextBlock x:Name="TranslationResultText" Text="Đang dịch…" TextWrapping="Wrap"
+                                   FontSize="15" AutomationProperties.AutomationId="PreviewTranslationResult" />
+                    </ScrollViewer>
+                    <Button Grid.Row="3" Content="Sao chép bản dịch" HorizontalAlignment="Right"
+                            Margin="0,10,0,0" Padding="10,5" Click="CopyTranslationPopup_Click" />
+                </Grid>
+            </Border>
+        </Popup>
     </Grid>
 </UserControl>

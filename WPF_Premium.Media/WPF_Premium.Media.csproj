@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup><TargetFramework>net10.0-windows10.0.19041</TargetFramework><Nullable>enable</Nullable><UseWPF>true</UseWPF><ImplicitUsings>enable</ImplicitUsings><AssemblyName>WPF_Premium.Media</AssemblyName><RootNamespace>WPF_Premium</RootNamespace><EnableDefaultItems>false</EnableDefaultItems></PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="BergamotTranslatorSharp" Version="0.7.0" />
     <PackageReference Include="Markdig" Version="1.6.0" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
     <PackageReference Include="MimeKit" Version="4.18.2" />
@@ -26,8 +27,14 @@
     <Compile Include="..\WPF_Premium\Controls\Previews\TextPreviewHandler.cs" Link="Controls\Previews\TextPreviewHandler.cs" />
     <Compile Include="Subtitles\SubtitleSegment.cs" />
     <Compile Include="Subtitles\OfflineAudioSubtitleService.cs" />
+    <Compile Include="OfflineTranslationService.cs" />
+    <Content Include="TranslationModels\en-vi\**\*;TranslationModels\zh-en\**\*;TranslationModels\MPL-2.0.txt;TranslationModels\README.md">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
     <Content Include="Models\ggml-small-q5_1.bin">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </Content>
     <Page Include="..\WPF_Premium\Controls\FilePreviewControl.xaml" Link="Controls\FilePreviewControl.xaml" />
     <Page Include="..\WPF_Premium\Controls\NotepadTextViewer.xaml" Link="Controls\NotepadTextViewer.xaml" />

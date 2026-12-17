@@ -13,6 +13,7 @@ using System.Windows.Threading;
 using MahApps.Metro.IconPacks;
 using Microsoft.Win32;
 using WPF_Premium.Subtitles;
+using WPF_Premium.Controls;
 
 namespace WPF_Premium.Controls.Previews;
 
@@ -47,6 +48,7 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
         private LibVLCSharp.Shared.MediaPlayer? _vlcPlayer;
         private LibVLCSharp.Shared.Media? _vlcMedia;
         private CancellationTokenSource? _subtitleCts;
+        private readonly OfflineTranslationService _translationService = new();
         private bool _disposed;
         private bool _updatingSeek;
 
@@ -406,6 +408,7 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
             speedCombo.SelectionChanged += (_, _) => { if (speedCombo.SelectedItem is string s && double.TryParse(s.TrimEnd('x'), CultureInfo.InvariantCulture, out var rate)) { if (_wpfPlayer is not null) _wpfPlayer.SpeedRatio = rate; _vlcPlayer?.SetRate((float)rate); } };
 
             var subtitleSegments = new ObservableCollection<SubtitleSegment>();
+            var translatedMediaTitle = string.Empty;
             SubtitleSegment? activeSubtitle = null;
 
             var subtitleBannerText = new TextBlock
@@ -453,8 +456,17 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
             textFactory.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding(nameof(SubtitleSegment.Text)));
             textFactory.SetValue(TextBlock.TextWrappingProperty, TextWrapping.Wrap);
             textFactory.SetValue(TextBlock.FontSizeProperty, 13.0);
+            var translatedFactory = new FrameworkElementFactory(typeof(TextBlock));
+            translatedFactory.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding(nameof(SubtitleSegment.VietnameseText)));
+            translatedFactory.SetValue(TextBlock.TextWrappingProperty, TextWrapping.Wrap);
+            translatedFactory.SetValue(TextBlock.FontSizeProperty, 12.0);
+            translatedFactory.SetValue(FrameworkElement.MarginProperty, new Thickness(0, 2, 0, 0));
+            translatedFactory.SetResourceReference(TextBlock.ForegroundProperty, "MutedForegroundBrush");
+            var captionStack = new FrameworkElementFactory(typeof(StackPanel));
+            captionStack.AppendChild(textFactory);
+            captionStack.AppendChild(translatedFactory);
             segmentFactory.AppendChild(timeFactory);
-            segmentFactory.AppendChild(textFactory);
+            segmentFactory.AppendChild(captionStack);
             subtitleList.ItemTemplate = new DataTemplate { VisualTree = segmentFactory };
 
             var subtitleStatusText = new TextBlock
@@ -498,15 +510,54 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
                 FontWeight = FontWeights.SemiBold,
                 VerticalAlignment = VerticalAlignment.Center
             };
+            subtitleTitle.Text = $"{System.IO.Path.GetFileNameWithoutExtension(path)} · Phụ đề offline (EN / ZH)";
+            var translateSubtitlesButton = new Button
+            {
+                Content = "Dịch sang tiếng Việt", Style = outlineStyle,
+                Padding = new Thickness(8, 3, 8, 3), Margin = new Thickness(8, 0, 8, 0),
+                IsEnabled = false, Visibility = Visibility.Collapsed,
+                ToolTip = "Dịch tiêu đề và phụ đề bằng mô hình offline"
+            };
+            DockPanel.SetDock(translateSubtitlesButton, Dock.Right);
             DockPanel.SetDock(subtitleTitle, Dock.Left);
             DockPanel.SetDock(subtitleStatusText, Dock.Right);
             subtitleHeader.Children.Add(subtitleTitle);
             subtitleHeader.Children.Add(subtitleStatusText);
+            subtitleHeader.Children.Add(translateSubtitlesButton);
             subtitleContainer.Children.Add(subtitleHeader);
             subtitleContainer.Children.Add(subtitleProgressBar);
             subtitleContainer.Children.Add(subtitleBanner);
             subtitleContainer.Children.Add(subtitleList);
             subtitlePanel.Child = subtitleContainer;
+
+            async Task TranslateTitleAndSubtitlesAsync()
+            {
+                if (_disposed || subtitleSegments.Count == 0) return;
+                translateSubtitlesButton.IsEnabled = false;
+                subtitleStatusText.Text = "Đang dịch offline…";
+                try
+                {
+                    if (string.IsNullOrWhiteSpace(translatedMediaTitle))
+                    {
+                        translatedMediaTitle = await _translationService.TranslateAsync(System.IO.Path.GetFileNameWithoutExtension(path));
+                        subtitleTitle.Text = $"{System.IO.Path.GetFileNameWithoutExtension(path)} ({translatedMediaTitle}) · Phụ đề offline (EN / ZH)";
+                    }
+                    for (var i = 0; i < subtitleSegments.Count; i++)
+                    {
+                        if (_disposed) return;
+                        var segment = subtitleSegments[i];
+                        if (!string.IsNullOrWhiteSpace(segment.VietnameseText)) continue;
+                        var translated = await _translationService.TranslateAsync(segment.Text);
+                        subtitleSegments[i] = segment with { VietnameseText = translated };
+                        if (activeSubtitle?.Index == segment.Index)
+                            subtitleBannerText.Text = $"{segment.Text}\n{translated}";
+                    }
+                    subtitleStatusText.Text = $"Đã dịch {subtitleSegments.Count} đoạn (offline)";
+                }
+                catch (Exception ex) { subtitleStatusText.Text = $"Lỗi dịch: {ex.Message}"; }
+                finally { if (!_disposed) translateSubtitlesButton.IsEnabled = subtitleSegments.Count > 0; }
+            }
+            translateSubtitlesButton.Click += async (_, _) => await TranslateTitleAndSubtitlesAsync();
 
             void UpdateActiveSubtitle(TimeSpan pos)
             {
@@ -520,7 +571,7 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
                 activeSubtitle = match;
                 if (match is not null)
                 {
-                    subtitleBannerText.Text = match.Text;
+                    subtitleBannerText.Text = string.IsNullOrWhiteSpace(match.VietnameseText) ? match.Text : $"{match.Text}\n{match.VietnameseText}";
                     subtitleList.SelectedItem = match;
                     subtitleList.ScrollIntoView(match);
                 }
@@ -650,6 +701,8 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
                         subtitleSegments.Add(seg);
                         subtitleList.Visibility = Visibility.Visible;
                         exportSrtButton.IsEnabled = true;
+                        translateSubtitlesButton.Visibility = Visibility.Visible;
+                        translateSubtitlesButton.IsEnabled = true;
                         subtitleList.ScrollIntoView(seg);
 
                         if (isAudioPlaying)
@@ -745,6 +798,8 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
                     {
                         subtitleList.Visibility = Visibility.Visible;
                         exportSrtButton.IsEnabled = true;
+                        translateSubtitlesButton.Visibility = Visibility.Visible;
+                        translateSubtitlesButton.IsEnabled = true;
                         subtitleStatusText.Text = $"{subtitleSegments.Count} đoạn (từ .srt)";
                         UpdateActiveSubtitle(GetPosition());
                         return true;
@@ -758,6 +813,8 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
                         subtitleSegments.Add(seg);
                     subtitleList.Visibility = Visibility.Visible;
                     exportSrtButton.IsEnabled = true;
+                    translateSubtitlesButton.Visibility = Visibility.Visible;
+                    translateSubtitlesButton.IsEnabled = true;
                     subtitleStatusText.Text = $"Hoàn tất: {cached.Count} đoạn (cache)";
                     UpdateActiveSubtitle(GetPosition());
                     return true;
@@ -885,6 +942,7 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
             _subtitleCts?.Cancel();
             _subtitleCts?.Dispose();
             _subtitleCts = null;
+            _translationService.Dispose();
             _timer.Stop();
             _wpfPlayer?.Close();
             _vlcPlayer?.Stop();
