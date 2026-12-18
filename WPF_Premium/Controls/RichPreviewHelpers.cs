@@ -357,6 +357,7 @@ internal static class RichPreviewHelpers
             IsReadOnly = true,
             CanUserAddRows = false,
             AutoGenerateColumns = true,
+            SelectionUnit = DataGridSelectionUnit.Cell,
             GridLinesVisibility = DataGridGridLinesVisibility.All,
             HeadersVisibility = DataGridHeadersVisibility.Column,
             AlternatingRowBackground = new SolidColorBrush(System.Windows.Media.Color.FromArgb(16, 128, 128, 128))
