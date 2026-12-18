@@ -380,9 +380,11 @@ internal static class RichPreviewHelpers
                 .Select(cell =>
                 {
                     var columnName = cell.Column?.SortMemberPath;
+                    var table = (cell.Item as DataRowView)?.DataView?.Table;
                     if (cell.Item is not DataRowView row ||
                         string.IsNullOrWhiteSpace(columnName) ||
-                        !row.DataView.Table.Columns.Contains(columnName))
+                        table is null ||
+                        !table.Columns.Contains(columnName))
                     {
                         return null;
                     }
