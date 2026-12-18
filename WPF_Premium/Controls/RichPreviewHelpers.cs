@@ -377,11 +377,18 @@ internal static class RichPreviewHelpers
         string? GetSelectedSpreadsheetText()
         {
             var values = dataGrid.SelectedCells
-                .Select(cell => cell.Item is DataRowView row &&
-                                !string.IsNullOrWhiteSpace(cell.Column?.SortMemberPath) &&
-                                row.DataView.Table.Columns.Contains(cell.Column.SortMemberPath)
-                    ? Convert.ToString(row[cell.Column.SortMemberPath])
-                    : null)
+                .Select(cell =>
+                {
+                    var columnName = cell.Column?.SortMemberPath;
+                    if (cell.Item is not DataRowView row ||
+                        string.IsNullOrWhiteSpace(columnName) ||
+                        !row.DataView.Table.Columns.Contains(columnName))
+                    {
+                        return null;
+                    }
+
+                    return Convert.ToString(row[columnName]);
+                })
                 .Where(value => !string.IsNullOrWhiteSpace(value));
             return string.Join(Environment.NewLine, values);
         }
