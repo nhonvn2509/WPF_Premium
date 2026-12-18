@@ -361,7 +361,29 @@ internal static class RichPreviewHelpers
             HeadersVisibility = DataGridHeadersVisibility.Column,
             AlternatingRowBackground = new SolidColorBrush(System.Windows.Media.Color.FromArgb(16, 128, 128, 128))
         };
+        PreviewTranslationMenu.Attach(dataGrid, GetSelectedSpreadsheetText);
+        dataGrid.PreviewMouseRightButtonDown += (_, args) =>
+        {
+            if (FindAncestor<DataGridCell>(args.OriginalSource as DependencyObject) is { } cell)
+            {
+                dataGrid.CurrentCell = new DataGridCellInfo(cell);
+                dataGrid.SelectedCells.Clear();
+                dataGrid.SelectedCells.Add(dataGrid.CurrentCell);
+            }
+        };
         ApplyThemedDataGrid(dataGrid);
+
+        string? GetSelectedSpreadsheetText()
+        {
+            var values = dataGrid.SelectedCells
+                .Select(cell => cell.Item is DataRowView row &&
+                                !string.IsNullOrWhiteSpace(cell.Column?.SortMemberPath) &&
+                                row.DataView.Table.Columns.Contains(cell.Column.SortMemberPath)
+                    ? Convert.ToString(row[cell.Column.SortMemberPath])
+                    : null)
+                .Where(value => !string.IsNullOrWhiteSpace(value));
+            return string.Join(Environment.NewLine, values);
+        }
 
         void BindSheet(int index)
         {
@@ -491,6 +513,22 @@ internal static class RichPreviewHelpers
         if (Application.Current?.TryFindResource("TableRow") is Style rowStyle) grid.RowStyle = rowStyle;
         if (Application.Current?.TryFindResource("TableCell") is Style cellStyle) grid.CellStyle = cellStyle;
         if (Application.Current?.TryFindResource("TableColumnHeader") is Style hdrStyle) grid.ColumnHeaderStyle = hdrStyle;
+    }
+
+    private static T? FindAncestor<T>(DependencyObject? element)
+        where T : DependencyObject
+    {
+        while (element is not null)
+        {
+            if (element is T match)
+            {
+                return match;
+            }
+
+            element = VisualTreeHelper.GetParent(element);
+        }
+
+        return null;
     }
 
     private static UIElement CreateHtmlRendererElement(string html)

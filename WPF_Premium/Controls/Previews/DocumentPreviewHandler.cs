@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
+using WPF_Premium.Controls;
 
 namespace WPF_Premium.Controls.Previews;
 
@@ -188,6 +189,7 @@ internal sealed class DocumentPreviewHandler : IFilePreviewHandler
                     IsToolBarVisible = false,
                     Background = Brushes.Transparent
                 };
+                PreviewTranslationMenu.Attach(viewer, () => viewer.Selection.Text);
                 AutomationProperties.SetAutomationId(viewer, "PreviewDocumentBrowser");
                 AutomationProperties.SetName(viewer, "Bản xem trước tài liệu Office");
 
