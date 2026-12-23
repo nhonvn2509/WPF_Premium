@@ -509,7 +509,7 @@ public static class OfflineAudioSubtitleService
             {
                 // Fallback sang LibVLC transcode nếu MediaFoundation không hỗ trợ định dạng (VD: một số file OGG/Opus)
                 tempWav = Path.Combine(Path.GetTempPath(), $"wpf_premium_sub_{Guid.NewGuid():N}.wav");
-                TranscodeWithLibVlc(audioPath, tempWav, ct);
+                await Task.Run(() => TranscodeWithLibVlc(audioPath, tempWav, ct), ct);
                 reader = new WaveFileReader(tempWav);
             }
 

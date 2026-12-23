@@ -83,21 +83,6 @@ public partial class FilePreviewControl : UserControl, IPreviewHost
         LoadWithHandler(context, Registry.Resolve(context));
     }
 
-    public void LoadWebFile(string path)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        if (!File.Exists(path))
-        {
-            ClearPreview();
-            ShowMessage("Không tìm thấy tệp.");
-            return;
-        }
-
-        var context = PreviewContext.FromPath(path);
-        var webHandler = StructuredPreviewHandlers.CreateAll().Last();
-        LoadWithHandler(context, webHandler);
-    }
-
     private void LoadWithHandler(PreviewContext context, IFilePreviewHandler handler)
     {
         DisposeActiveSession();
@@ -314,7 +299,7 @@ public partial class FilePreviewControl : UserControl, IPreviewHost
     private void OpenFolder_Click(object s, RoutedEventArgs e)
     {
         if (_filePath is null) return;
-        try { Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{_filePath}\"") { UseShellExecute = true }); }
+        try { Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{_filePath.Replace("\"", "\"\"")}\"") { UseShellExecute = true }); }
         catch (Exception ex) { MessageBox.Show(ex.Message, "Không thể mở thư mục", MessageBoxButton.OK, MessageBoxImage.Error); }
     }
 

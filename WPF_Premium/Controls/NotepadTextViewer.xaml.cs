@@ -55,19 +55,32 @@ public partial class NotepadTextViewer : UserControl
                 await ShowTranslationPopupAsync(selected);
             }
         };
+        var decodeBase64 = new MenuItem { Header = "Giải mã Base64" };
+        decodeBase64.Click += async (_, _) =>
+        {
+            var selected = Editor.SelectedText;
+            if (!string.IsNullOrWhiteSpace(selected))
+            {
+                await ShowBase64DecodePopupAsync(selected);
+            }
+        };
         menu.Opened += (_, _) =>
         {
             translate.IsEnabled = !string.IsNullOrWhiteSpace(Editor.SelectedText);
+            decodeBase64.IsEnabled = !string.IsNullOrWhiteSpace(Editor.SelectedText);
             copy.IsEnabled = !string.IsNullOrEmpty(Editor.SelectedText);
         };
         menu.Items.Add(copy);
         menu.Items.Add(translate);
+        menu.Items.Add(decodeBase64);
         return menu;
     }
 
     private async Task ShowTranslationPopupAsync(string selectedText)
     {
         var requestId = Interlocked.Increment(ref _translationRequestId);
+        PopupTitleText.Text = "Dịch sang tiếng Việt";
+        CopyPopupResultButton.Content = "Sao chép bản dịch";
         TranslationSourceText.Text = selectedText;
         TranslationResultText.Text = "Đang dịch…";
         TranslationPopup.IsOpen = true;
@@ -89,13 +102,121 @@ public partial class NotepadTextViewer : UserControl
         }
     }
 
+    private async Task ShowBase64DecodePopupAsync(string selectedText)
+    {
+        var requestId = Interlocked.Increment(ref _translationRequestId);
+        PopupTitleText.Text = "Giải mã Base64";
+        CopyPopupResultButton.Content = "Sao chép kết quả";
+        TranslationSourceText.Text = selectedText;
+        TranslationResultText.Text = "Đang giải mã…";
+        TranslationPopup.IsOpen = true;
+
+        var result = await Task.Run(() => DecodeBase64Text(selectedText));
+        if (Volatile.Read(ref _translationRequestId) == requestId)
+        {
+            TranslationResultText.Text = result;
+        }
+    }
+
+    private static string DecodeBase64Text(string input)
+    {
+        var value = input.Trim();
+        var comma = value.IndexOf(',');
+        if (value.StartsWith("data:", StringComparison.OrdinalIgnoreCase)
+            && comma >= 0
+            && value.AsSpan(0, comma).Contains(";base64", StringComparison.OrdinalIgnoreCase))
+        {
+            value = value[(comma + 1)..];
+        }
+
+        value = new string(value.Where(character => !char.IsWhiteSpace(character)).ToArray())
+            .Replace('-', '+')
+            .Replace('_', '/');
+        value = value.TrimEnd('=');
+        if (value.Length % 4 == 1)
+        {
+            return "Không thể giải mã Base64: chuỗi không hợp lệ.";
+        }
+
+        value = value.PadRight(value.Length + ((4 - value.Length % 4) % 4), '=');
+        byte[] bytes;
+        try
+        {
+            bytes = Convert.FromBase64String(value);
+        }
+        catch (FormatException)
+        {
+            return "Không thể giải mã Base64: chuỗi không hợp lệ.";
+        }
+
+        Encoding encoding;
+        var offset = 0;
+        if (bytes.AsSpan().StartsWith(Encoding.UTF8.Preamble))
+        {
+            encoding = new UTF8Encoding(false, true);
+            offset = Encoding.UTF8.Preamble.Length;
+        }
+        else if (bytes.AsSpan().StartsWith(Encoding.Unicode.Preamble))
+        {
+            encoding = Encoding.Unicode;
+            offset = Encoding.Unicode.Preamble.Length;
+        }
+        else if (bytes.AsSpan().StartsWith(Encoding.BigEndianUnicode.Preamble))
+        {
+            encoding = Encoding.BigEndianUnicode;
+            offset = Encoding.BigEndianUnicode.Preamble.Length;
+        }
+        else
+        {
+            encoding = new UTF8Encoding(false, true);
+        }
+
+        try
+        {
+            var decoded = encoding.GetString(bytes, offset, bytes.Length - offset);
+            var controlCharacters = decoded.Count(character => char.IsControl(character)
+                && character is not ('\r' or '\n' or '\t'));
+            if (decoded.Contains('\0') || (decoded.Length > 0 && (long)controlCharacters * 20 > decoded.Length))
+            {
+                return FormatBinaryResult(bytes);
+            }
+
+            return decoded.Length == 0 ? "Chuỗi Base64 hợp lệ nhưng không có dữ liệu." : decoded;
+        }
+        catch (DecoderFallbackException)
+        {
+            return FormatBinaryResult(bytes);
+        }
+    }
+
+    private static string FormatBinaryResult(byte[] bytes)
+    {
+        const int previewLength = 4096;
+        var displayedBytes = bytes.AsSpan(0, Math.Min(bytes.Length, previewLength)).ToArray();
+        var hex = Convert.ToHexString(displayedBytes);
+        var formattedHex = string.Join(' ', Enumerable.Range(0, hex.Length / 2)
+            .Select(index => hex.Substring(index * 2, 2)));
+        var suffix = bytes.Length > previewLength ? $"\n… đã lược bớt, tổng cộng {bytes.Length:N0} byte." : "";
+        return $"Đã giải mã thành dữ liệu nhị phân ({bytes.Length:N0} byte).\n\nHex:\n{formattedHex}{suffix}";
+    }
+
     private void CopyTranslationPopup_Click(object sender, RoutedEventArgs e)
     {
         var translation = TranslationResultText.Text;
-        if (!string.IsNullOrWhiteSpace(translation) && translation != "Đang dịch…"
-            && !translation.StartsWith("Không thể dịch:", StringComparison.Ordinal))
+        if (!string.IsNullOrWhiteSpace(translation)
+            && translation != "Đang dịch…"
+            && translation != "Đang giải mã…"
+            && !translation.StartsWith("Không thể dịch:", StringComparison.Ordinal)
+            && !translation.StartsWith("Không thể giải mã Base64:", StringComparison.Ordinal))
         {
-            Clipboard.SetText(translation);
+            try
+            {
+                Clipboard.SetText(translation);
+            }
+            catch
+            {
+                FindStatusText.Text = "Không sao chép được vào clipboard.";
+            }
         }
     }
 
@@ -129,14 +250,21 @@ public partial class NotepadTextViewer : UserControl
         EncodingStatusLabel.Text = _activeEncodingKey;
         EolStatusLabel.Text = text.Contains("\r\n", StringComparison.Ordinal)
             ? "Windows (CR LF)"
-            : text.Contains('\n') ? "Unix (LF)" : "Windows (CR LF)";
+            : text.Contains('\n') ? "Unix (LF)" : "Không có kết thúc dòng";
         UpdateStatusBar();
     }
 
     public void CopySelectedOrAll()
     {
         var selected = Editor.SelectedText;
-        Clipboard.SetText(string.IsNullOrEmpty(selected) ? Editor.Text : selected);
+        try
+        {
+            Clipboard.SetText(string.IsNullOrEmpty(selected) ? Editor.Text : selected);
+        }
+        catch
+        {
+            FindStatusText.Text = "Không sao chép được vào clipboard.";
+        }
     }
 
     public bool FindNext(string query, bool backwards = false)

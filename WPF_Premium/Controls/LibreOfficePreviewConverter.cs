@@ -42,20 +42,29 @@ internal static class LibreOfficePreviewConverter
         try
         {
             var profileUri = new Uri(profileDir).AbsoluteUri;
-            var args = $"--headless --norestore --invisible --nodefault --nolockcheck --nofirststartwizard \"-env:UserInstallation={profileUri}\" --convert-to pdf --outdir \"{workDir}\" \"{fullSourcePath}\"";
-
             using var process = new Process
             {
                 StartInfo = new ProcessStartInfo
                 {
                     FileName = sofficePath,
-                    Arguments = args,
                     UseShellExecute = false,
                     CreateNoWindow = true,
                     RedirectStandardOutput = true,
                     RedirectStandardError = true
                 }
             };
+            process.StartInfo.ArgumentList.Add("--headless");
+            process.StartInfo.ArgumentList.Add("--norestore");
+            process.StartInfo.ArgumentList.Add("--invisible");
+            process.StartInfo.ArgumentList.Add("--nodefault");
+            process.StartInfo.ArgumentList.Add("--nolockcheck");
+            process.StartInfo.ArgumentList.Add("--nofirststartwizard");
+            process.StartInfo.ArgumentList.Add($"-env:UserInstallation={profileUri}");
+            process.StartInfo.ArgumentList.Add("--convert-to");
+            process.StartInfo.ArgumentList.Add("pdf");
+            process.StartInfo.ArgumentList.Add("--outdir");
+            process.StartInfo.ArgumentList.Add(workDir);
+            process.StartInfo.ArgumentList.Add(fullSourcePath);
 
             if (!process.Start())
             {

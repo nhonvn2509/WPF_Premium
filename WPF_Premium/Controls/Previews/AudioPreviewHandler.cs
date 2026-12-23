@@ -910,7 +910,18 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
             Grid.SetRow(audioStatus, 2); _root.Children.Add(audioStatus);
             Grid.SetRow(subtitlePanel, 3); _root.Children.Add(subtitlePanel);
 
-            if (_wpfPlayer is not null) _wpfPlayer.Open(new Uri(path));
+            if (_wpfPlayer is not null)
+            {
+                try
+                {
+                    _wpfPlayer.Open(new Uri(path));
+                }
+                catch
+                {
+                    audioStatus.Text = "Không thể mở tệp âm thanh này. Hãy mở tệp bằng ứng dụng mặc định.";
+                    audioStatus.Foreground = host.TryFindBrush("DestructiveBrush") ?? Brushes.Red;
+                }
+            }
             else if (useVlcAudio)
             {
                 _ = Task.Run(() => host.SharedVlc).ContinueWith(task => _root.Dispatcher.BeginInvoke(() =>
