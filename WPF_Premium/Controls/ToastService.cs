@@ -31,6 +31,24 @@ public static class ToastService
             throw new ArgumentOutOfRangeException(nameof(duration), "Toast duration must be greater than zero.");
         }
 
+        var accentBar = new Border
+        {
+            Width = 3,
+            CornerRadius = new CornerRadius(1.5),
+            Margin = new Thickness(0, 1, 10, 1),
+            Visibility = kind == ToastKind.Default ? Visibility.Collapsed : Visibility.Visible
+        };
+        if (kind != ToastKind.Default)
+        {
+            accentBar.SetResourceReference(Border.BackgroundProperty, kind switch
+            {
+                ToastKind.Success => "SuccessBrush",
+                ToastKind.Warning => "WarningBrush",
+                ToastKind.Destructive => "DestructiveBrush",
+                _ => "InfoBrush"
+            });
+        }
+
         var iconKind = kind switch
         {
             ToastKind.Success => PackIconMaterialKind.CheckCircleOutline,
@@ -51,7 +69,7 @@ public static class ToastService
             ToastKind.Success => "SuccessBrush",
             ToastKind.Warning => "WarningBrush",
             ToastKind.Destructive => "DestructiveBrush",
-            ToastKind.Info => "TraceActiveBrush",
+            ToastKind.Info => "InfoBrush",
             _ => "MutedForegroundBrush"
         });
 
@@ -83,12 +101,15 @@ public static class ToastService
 
         var contentGrid = new Grid();
         contentGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        contentGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         contentGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         contentGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        contentGrid.Children.Add(accentBar);
+        Grid.SetColumn(icon, 1);
         contentGrid.Children.Add(icon);
-        Grid.SetColumn(messageText, 1);
+        Grid.SetColumn(messageText, 2);
         contentGrid.Children.Add(messageText);
-        Grid.SetColumn(closeButton, 2);
+        Grid.SetColumn(closeButton, 3);
         contentGrid.Children.Add(closeButton);
 
         var border = new Border
@@ -97,12 +118,20 @@ public static class ToastService
             Child = contentGrid
         };
         border.SetResourceReference(FrameworkElement.StyleProperty, "Toast");
+        border.SetResourceReference(Border.BackgroundProperty, kind switch
+        {
+            ToastKind.Success => "SuccessSoftBrush",
+            ToastKind.Warning => "WarningSoftBrush",
+            ToastKind.Destructive => "DestructiveSoftBrush",
+            ToastKind.Info => "InfoSoftBrush",
+            _ => "PopoverBrush"
+        });
         border.SetResourceReference(Border.BorderBrushProperty, kind switch
         {
-            ToastKind.Success => "SuccessBrush",
-            ToastKind.Warning => "WarningBrush",
-            ToastKind.Destructive => "DestructiveBrush",
-            ToastKind.Info => "TraceActiveBrush",
+            ToastKind.Success => "SuccessBorderBrush",
+            ToastKind.Warning => "WarningBorderBrush",
+            ToastKind.Destructive => "DestructiveBorderBrush",
+            ToastKind.Info => "InfoBorderBrush",
             _ => "BorderBrush"
         });
 

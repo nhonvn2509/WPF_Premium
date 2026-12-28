@@ -136,8 +136,8 @@ public partial class FilePreviewControl : UserControl, IPreviewHost
 
         if (_customContent is null)
         {
-            EmptyText.Visibility = Visibility.Visible;
-            ContentHost.Children.Add(EmptyText);
+            EmptyStatePanel.Visibility = Visibility.Visible;
+            ContentHost.Children.Add(EmptyStatePanel);
             return;
         }
 
@@ -155,8 +155,8 @@ public partial class FilePreviewControl : UserControl, IPreviewHost
         SetToolbarMode(PreviewToolbarMode.None);
         SetStatusText("100%");
         ContentHost.Children.Clear();
-        EmptyText.Visibility = Visibility.Visible;
-        ContentHost.Children.Add(EmptyText);
+        EmptyStatePanel.Visibility = Visibility.Visible;
+        ContentHost.Children.Add(EmptyStatePanel);
     }
 
     public void SetImageZoom(double zoom) => (_activeSession as ImagePreviewHandler.ImagePreviewSession)?.SetZoom(zoom);

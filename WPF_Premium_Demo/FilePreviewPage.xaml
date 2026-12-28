@@ -1,62 +1,107 @@
 <UserControl x:Class="WPF_Premium_Demo.FilePreviewPage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:premium="clr-namespace:WPF_Premium.Controls;assembly=WPF_Premium">
+             xmlns:premium="clr-namespace:WPF_Premium.Controls;assembly=WPF_Premium"
+             xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel MaxWidth="900" HorizontalAlignment="Left" Margin="24,24,24,24">
-            <TextBlock Text="Xem trước hình ảnh, âm thanh, video, văn bản, thư điện tử và tài liệu Office."
-                       FontSize="14" Foreground="{DynamicResource MutedForegroundBrush}"
-                       Margin="0,8,0,24" TextWrapping="Wrap" MaxWidth="700" />
+        <StackPanel MaxWidth="1120" Margin="32,24,32,32">
+            <TextBlock Text="Xem trước tệp"
+                       FontSize="{DynamicResource WpfPremium.Heading1FontSize}"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource ForegroundBrush}" />
+            <TextBlock Text="Xem trước hình ảnh, âm thanh, video, văn bản, thư điện tử và tài liệu Office trên bề mặt đọc riêng biệt."
+                       FontSize="{DynamicResource WpfPremium.FontSize}"
+                       Foreground="{DynamicResource MutedForegroundBrush}"
+                       Margin="0,6,0,24" TextWrapping="Wrap" MaxWidth="760" HorizontalAlignment="Left" />
 
             <Border Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}"
-                    BorderThickness="1" CornerRadius="10" Padding="24" Margin="0,0,0,24">
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    ClipToBounds="True"
+                    Margin="0,0,0,20">
                 <StackPanel>
-                    <DockPanel Margin="0,0,0,12">
-                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                            <Button x:Name="DemoEnglishAudioButton"
-                                    Content="Nghe thử Tiếng Anh (Sub Offline)"
-                                    Click="DemoEnglishAudioButton_Click"
-                                    Style="{StaticResource ButtonPrimary}"
-                                    Margin="0,0,8,0" />
-                            <Button x:Name="BrowseButton" Content="Chọn tệp" Click="BrowseButton_Click"
-                                    Style="{StaticResource ButtonOutline}" />
+                    <Border Background="{DynamicResource ToolbarBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="0,0,0,1"
+                            Padding="18,12">
+                        <DockPanel>
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                                <Button x:Name="DemoEnglishAudioButton"
+                                        Click="DemoEnglishAudioButton_Click"
+                                        Style="{DynamicResource ButtonGradientViolet}"
+                                        Margin="0,0,8,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <iconPacks:PackIconMaterial Kind="Translate" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Nghe thử Tiếng Anh (Sub Offline)" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button x:Name="BrowseButton" Click="BrowseButton_Click"
+                                        Style="{DynamicResource ButtonCyan}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <iconPacks:PackIconMaterial Kind="FolderOpenOutline" Width="14" Height="14" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                        <TextBlock Text="Chọn tệp" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </StackPanel>
+                            <Grid VerticalAlignment="Center" Margin="0,0,12,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <iconPacks:PackIconMaterial Grid.Column="0" Kind="FileEyeOutline" Width="18" Height="18"
+                                                            Foreground="{DynamicResource GroupCyanBrush}"
+                                                            Margin="0,0,10,0" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1"
+                                           Text="Kéo thả hoặc chọn tệp (Hỗ trợ phụ đề offline EN/ZH)"
+                                           VerticalAlignment="Center"
+                                           TextTrimming="CharacterEllipsis"
+                                           Foreground="{DynamicResource ForegroundBrush}"
+                                           FontWeight="Medium" />
+                            </Grid>
+                        </DockPanel>
+                    </Border>
+                    <Border Background="{DynamicResource PreviewSurfaceBrush}" Padding="16">
+                        <StackPanel>
+                            <premium:FilePreviewControl x:Name="FilePreview" MinHeight="440" />
+                            <TextBlock x:Name="OfflineModelStatusText"
+                                       FontSize="{DynamicResource WpfPremium.SmallFontSize}"
+                                       Margin="0,10,0,0"
+                                       Foreground="{DynamicResource MutedForegroundBrush}" />
                         </StackPanel>
-                        <TextBlock Text="Kéo thả hoặc chọn tệp để xem trước (Âm thanh tự động tạo phụ đề offline EN/ZH)" VerticalAlignment="Center"
-                                   Margin="0,0,12,0" TextTrimming="CharacterEllipsis"
-                                   Foreground="{DynamicResource MutedForegroundBrush}" />
-                    </DockPanel>
-                    <premium:FilePreviewControl x:Name="FilePreview" MinHeight="440" />
-                    <TextBlock x:Name="OfflineModelStatusText"
-                               FontSize="12"
-                               Margin="0,10,0,0"
-                               Foreground="{DynamicResource MutedForegroundBrush}" />
+                    </Border>
                 </StackPanel>
             </Border>
 
             <Border Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}"
-                    BorderThickness="1" CornerRadius="10" Padding="24">
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Padding="24">
                 <StackPanel>
-                    <TextBlock Text="Các định dạng hỗ trợ" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,16" />
+                    <TextBlock Text="Các định dạng hỗ trợ"
+                               FontSize="{DynamicResource WpfPremium.Heading3FontSize}"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource ForegroundBrush}"
+                               Margin="0,0,0,16" />
                     <WrapPanel>
-                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="12,8" Margin="0,0,8,8">
-                            <TextBlock Text="Hình ảnh: PNG, JPG, GIF, BMP, WebP, SVG" FontSize="12" />
+                        <Border Background="{DynamicResource GroupCyanSoftBrush}" BorderBrush="{DynamicResource GroupCyanBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="12,7" Margin="0,0,8,8">
+                            <TextBlock Text="Hình ảnh: PNG, JPG, GIF, BMP, WebP, SVG" FontSize="{DynamicResource WpfPremium.SmallFontSize}" Foreground="{DynamicResource GroupCyanBrush}" FontWeight="Medium" />
                         </Border>
-                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="12,8" Margin="0,0,8,8">
-                            <TextBlock Text="Video: MP4, WebM, AVI, MOV" FontSize="12" />
+                        <Border Background="{DynamicResource GroupVioletSoftBrush}" BorderBrush="{DynamicResource GroupVioletBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="12,7" Margin="0,0,8,8">
+                            <TextBlock Text="Video: MP4, WebM, AVI, MOV" FontSize="{DynamicResource WpfPremium.SmallFontSize}" Foreground="{DynamicResource GroupVioletBrush}" FontWeight="Medium" />
                         </Border>
-                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="12,8" Margin="0,0,8,8">
-                            <TextBlock Text="Âm thanh: MP3, WAV, OGG, FLAC" FontSize="12" />
+                        <Border Background="{DynamicResource GroupRoseSoftBrush}" BorderBrush="{DynamicResource GroupRoseBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="12,7" Margin="0,0,8,8">
+                            <TextBlock Text="Âm thanh: MP3, WAV, OGG, FLAC" FontSize="{DynamicResource WpfPremium.SmallFontSize}" Foreground="{DynamicResource GroupRoseBrush}" FontWeight="Medium" />
                         </Border>
-                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="12,8" Margin="0,0,8,8">
-                            <TextBlock Text="Văn bản: TXT, MD, JSON, XML, CS, XAML" FontSize="12" />
+                        <Border Background="{DynamicResource GroupSkySoftBrush}" BorderBrush="{DynamicResource GroupSkyBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="12,7" Margin="0,0,8,8">
+                            <TextBlock Text="Văn bản: TXT, MD, JSON, XML, CS, XAML" FontSize="{DynamicResource WpfPremium.SmallFontSize}" Foreground="{DynamicResource GroupSkyBrush}" FontWeight="Medium" />
                         </Border>
-                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="12,8" Margin="0,0,8,8">
-                            <TextBlock Text="Office: DOCX, XLSX, PPTX, PDF" FontSize="12" />
+                        <Border Background="{DynamicResource GroupEmeraldSoftBrush}" BorderBrush="{DynamicResource GroupEmeraldBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="12,7" Margin="0,0,8,8">
+                            <TextBlock Text="Office: DOCX, XLSX, PPTX, PDF" FontSize="{DynamicResource WpfPremium.SmallFontSize}" Foreground="{DynamicResource GroupEmeraldBrush}" FontWeight="Medium" />
                         </Border>
-                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="12,8" Margin="0,0,8,8">
-                            <TextBlock Text="Thư điện tử: EML, MSG" FontSize="12" />
+                        <Border Background="{DynamicResource GroupAmberSoftBrush}" BorderBrush="{DynamicResource GroupAmberBorderBrush}" BorderThickness="1" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="12,7" Margin="0,0,8,8">
+                            <TextBlock Text="Thư điện tử: EML, MSG" FontSize="{DynamicResource WpfPremium.SmallFontSize}" Foreground="{DynamicResource GroupAmberBrush}" FontWeight="Medium" />
                         </Border>
                     </WrapPanel>
                 </StackPanel>

@@ -380,7 +380,9 @@ public partial class MainWindow : PremiumWindow
     };
 
     private bool _isSidebarCollapsed;
-    private Dictionary<TreeViewItem, string> _navItemVisibility = new();
+    private double _lastExpandedSidebarWidth = 264;
+    private readonly Dictionary<TreeViewItem, string> _navItemVisibility = new();
+    private readonly List<TreeViewItem> _navGroupItems = new();
     private readonly Dictionary<string, UIElement> _pageContentCache = new(StringComparer.Ordinal);
     private ControlsGallery? _controlsGallery;
     private ScrollViewer? _controlsGalleryScrollViewer;
@@ -390,13 +392,66 @@ public partial class MainWindow : PremiumWindow
         InitializeComponent();
         SearchBox.TextChanged += SearchBox_TextChanged;
         Loaded += MainWindow_Loaded;
+        ThemeManager.ThemeChanged += OnThemeChanged;
+        Closed += (_, _) => ThemeManager.ThemeChanged -= OnThemeChanged;
+    }
+
+    private void OnThemeChanged(object? sender, EventArgs e)
+    {
+        UpdateThemeToggleVisuals(DetectCurrentTheme());
+    }
+
+    private static WpfPremiumTheme DetectCurrentTheme()
+    {
+        var dictionaries = Application.Current?.Resources.MergedDictionaries;
+        if (dictionaries is not null)
+        {
+            foreach (var dictionary in dictionaries)
+            {
+                if (dictionary.Source is not null &&
+                    dictionary.Source.OriginalString.EndsWith("WpfPremiumDark.xaml", StringComparison.OrdinalIgnoreCase))
+                {
+                    return WpfPremiumTheme.Dark;
+                }
+            }
+        }
+
+        return WpfPremiumTheme.Light;
+    }
+
+    private void UpdateThemeToggleVisuals(WpfPremiumTheme theme)
+    {
+        var isDark = theme == WpfPremiumTheme.Dark;
+        ApplyThemeToggleStyle(HeaderLightThemeButton, !isDark);
+        ApplyThemeToggleStyle(HeaderDarkThemeButton, isDark);
+    }
+
+    private static void ApplyThemeToggleStyle(Button button, bool isActive)
+    {
+        if (isActive)
+        {
+            button.SetResourceReference(Control.BackgroundProperty, "SelectedTabBrush");
+            button.SetResourceReference(Control.BorderBrushProperty, "PrimaryBrush");
+            button.BorderThickness = new Thickness(1);
+            button.SetResourceReference(Control.ForegroundProperty, "PrimaryBrush");
+            button.FontWeight = FontWeights.SemiBold;
+        }
+        else
+        {
+            button.Background = Brushes.Transparent;
+            button.BorderBrush = Brushes.Transparent;
+            button.BorderThickness = new Thickness(1);
+            button.SetResourceReference(Control.ForegroundProperty, "MutedForegroundBrush");
+            button.FontWeight = FontWeights.Normal;
+        }
     }
 
     private void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
         // Build navigation item visibility map
         BuildNavItemVisibilityMap(NavTree.Items);
-        
+        UpdateThemeToggleVisuals(DetectCurrentTheme());
+
         var arguments = Environment.GetCommandLineArgs();
         if (arguments.Length > 2 && arguments[1].Equals("--preview", StringComparison.OrdinalIgnoreCase))
         {
@@ -423,6 +478,11 @@ public partial class MainWindow : PremiumWindow
                 {
                     _navItemVisibility[tvi] = pageKey;
                 }
+                else if (tvi.Items.Count > 0)
+                {
+                    _navGroupItems.Add(tvi);
+                }
+
                 BuildNavItemVisibilityMap(tvi.Items);
             }
         }
@@ -525,14 +585,20 @@ public partial class MainWindow : PremiumWindow
     private void SearchBox_TextChanged(object? sender, EventArgs e)
     {
         if (SearchBox == null) return;
-        var searchText = SearchBox.Text?.ToLower() ?? "";
-        
+        var searchText = SearchBox.Text?.Trim().ToLower() ?? "";
+        var totalVisible = 0;
+
         if (string.IsNullOrWhiteSpace(searchText))
         {
-            // Show all items
             foreach (var kvp in _navItemVisibility)
             {
                 kvp.Key.Visibility = Visibility.Visible;
+                totalVisible++;
+            }
+
+            foreach (var group in _navGroupItems)
+            {
+                group.Visibility = Visibility.Visible;
             }
         }
         else
@@ -546,9 +612,22 @@ public partial class MainWindow : PremiumWindow
                     var key = pageKey.ToLower();
                     var matches = title.Contains(searchText) || key.Contains(searchText);
                     kvp.Key.Visibility = matches ? Visibility.Visible : Visibility.Collapsed;
+                    if (matches) totalVisible++;
+                }
+            }
+
+            foreach (var group in _navGroupItems)
+            {
+                var hasVisibleChild = group.Items.OfType<TreeViewItem>().Any(child => child.Visibility == Visibility.Visible);
+                group.Visibility = hasVisibleChild ? Visibility.Visible : Visibility.Collapsed;
+                if (hasVisibleChild)
+                {
+                    group.IsExpanded = true;
                 }
             }
         }
+
+        EmptySearchMessage.Visibility = totalVisible == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void SyncNavigationSelection(string pageKey)
@@ -580,8 +659,13 @@ public partial class MainWindow : PremiumWindow
 
     private void ToggleSidebar_Click(object sender, RoutedEventArgs e)
     {
+        if (!_isSidebarCollapsed && SidebarColumn.ActualWidth > 140)
+        {
+            _lastExpandedSidebarWidth = SidebarColumn.ActualWidth;
+        }
+
         _isSidebarCollapsed = !_isSidebarCollapsed;
-        SidebarColumn.Width = _isSidebarCollapsed ? new GridLength(0) : new GridLength(280);
+        SidebarColumn.Width = _isSidebarCollapsed ? new GridLength(0) : new GridLength(_lastExpandedSidebarWidth);
         SidebarSplitter.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
 
         var icon = ToggleSidebarButton.Content as PackIconMaterial;

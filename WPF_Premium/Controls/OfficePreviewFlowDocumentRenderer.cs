@@ -26,14 +26,28 @@ internal static class OfficePreviewFlowDocumentRenderer
     private const long MaxXmlEntrySize = 32 * 1024 * 1024;
     private const long MaxImageEntrySize = 10 * 1024 * 1024;
 
+    private static readonly SolidColorBrush FallbackPaperForeground = CreateFrozenBrush(Color.FromRgb(0x20, 0x21, 0x24));
+    private static readonly SolidColorBrush FallbackMutedForeground = CreateFrozenBrush(Color.FromRgb(0x62, 0x67, 0x6E));
+    private static readonly SolidColorBrush FallbackCellBorderBrush = CreateFrozenBrush(Color.FromRgb(0xAE, 0xB5, 0xBD));
+    private static readonly SolidColorBrush FallbackHeaderCellBackground = CreateFrozenBrush(Color.FromRgb(0xF1, 0xF3, 0xF5));
+    private static readonly SolidColorBrush DarkCellForeground = CreateFrozenBrush(Color.FromRgb(0x1E, 0x1E, 0x1E));
+    private static readonly SolidColorBrush LightCellForeground = CreateFrozenBrush(Color.FromRgb(0xF3, 0xF4, 0xF6));
+
+    private static SolidColorBrush CreateFrozenBrush(Color color)
+    {
+        var brush = new SolidColorBrush(color);
+        brush.Freeze();
+        return brush;
+    }
+
     private static Brush GetThemeBrush(string key, Brush fallback) =>
         Application.Current?.TryFindResource(key) as Brush ?? fallback;
 
     private static Brush PaperBackground => GetThemeBrush("BackgroundBrush", Brushes.White);
-    private static Brush PaperForeground => GetThemeBrush("ForegroundBrush", new SolidColorBrush(Color.FromRgb(0x20, 0x21, 0x24)));
-    private static Brush MutedForeground => GetThemeBrush("MutedForegroundBrush", new SolidColorBrush(Color.FromRgb(0x62, 0x67, 0x6E)));
-    private static Brush CellBorderBrush => GetThemeBrush("BorderBrush", new SolidColorBrush(Color.FromRgb(0xAE, 0xB5, 0xBD)));
-    private static Brush HeaderCellBackground => GetThemeBrush("MutedBrush", new SolidColorBrush(Color.FromRgb(0xF1, 0xF3, 0xF5)));
+    private static Brush PaperForeground => GetThemeBrush("ForegroundBrush", FallbackPaperForeground);
+    private static Brush MutedForeground => GetThemeBrush("MutedForegroundBrush", FallbackMutedForeground);
+    private static Brush CellBorderBrush => GetThemeBrush("BorderBrush", FallbackCellBorderBrush);
+    private static Brush HeaderCellBackground => GetThemeBrush("MutedBrush", FallbackHeaderCellBackground);
 
     public static FlowDocument Render(string path)
     {
@@ -262,8 +276,8 @@ internal static class OfficePreviewFlowDocumentRenderer
                     {
                         var lum = (0.299 * scb.Color.R + 0.587 * scb.Color.G + 0.114 * scb.Color.B) / 255.0;
                         cell.Foreground = lum > 0.55
-                            ? new SolidColorBrush(Color.FromRgb(0x1E, 0x1E, 0x1E))
-                            : new SolidColorBrush(Color.FromRgb(0xF3, 0xF4, 0xF6));
+                            ? DarkCellForeground
+                            : LightCellForeground;
                     }
                 }
 
@@ -719,7 +733,7 @@ internal static class OfficePreviewFlowDocumentRenderer
             var r = byte.Parse(hex[..2], NumberStyles.HexNumber, CultureInfo.InvariantCulture);
             var g = byte.Parse(hex[2..4], NumberStyles.HexNumber, CultureInfo.InvariantCulture);
             var b = byte.Parse(hex[4..6], NumberStyles.HexNumber, CultureInfo.InvariantCulture);
-            brush = new SolidColorBrush(Color.FromRgb(r, g, b));
+            brush = CreateFrozenBrush(Color.FromRgb(r, g, b));
             return true;
         }
 

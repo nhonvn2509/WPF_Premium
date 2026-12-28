@@ -42,6 +42,34 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
 
     private sealed class AudioPreviewSession : IPreviewSession
     {
+        private static readonly SolidColorBrush WaveSurfaceBgBrush = CreateFrozenBrush(Color.FromRgb(25, 28, 35));
+        private static readonly SolidColorBrush TrackBgBrush = CreateFrozenBrush(Color.FromRgb(20, 23, 30));
+        private static readonly SolidColorBrush TrackBorderBrush = CreateFrozenBrush(Color.FromRgb(42, 48, 60));
+        private static readonly SolidColorBrush ChannelBadgeBgBrush = CreateFrozenBrush(Color.FromArgb(180, 15, 18, 24));
+        private static readonly SolidColorBrush SelectionFillBrush = CreateFrozenBrush(Color.FromArgb(65, 59, 130, 246));
+        private static readonly SolidColorBrush SelectionStrokeBrush = CreateFrozenBrush(Color.FromRgb(96, 165, 250));
+        private static readonly SolidColorBrush PlayheadBrush = CreateFrozenBrush(Color.FromRgb(248, 113, 113));
+        private static readonly SolidColorBrush TimelineSelectionFillBrush = CreateFrozenBrush(Color.FromArgb(90, 59, 130, 246));
+        private static readonly SolidColorBrush TimelineBgBrush = CreateFrozenBrush(Color.FromRgb(18, 21, 28));
+        private static readonly SolidColorBrush SubtitleBannerBgBrush = CreateFrozenBrush(Color.FromRgb(20, 24, 33));
+        private static readonly SolidColorBrush SubtitleBannerBorderBrush = CreateFrozenBrush(Color.FromRgb(48, 56, 72));
+        private static readonly SolidColorBrush[] ChannelBrushes =
+        [
+            CreateFrozenBrush(Color.FromRgb(76, 164, 245)),
+            CreateFrozenBrush(Color.FromRgb(52, 211, 153)),
+            CreateFrozenBrush(Color.FromRgb(251, 191, 36)),
+            CreateFrozenBrush(Color.FromRgb(167, 139, 250)),
+            CreateFrozenBrush(Color.FromRgb(244, 114, 182)),
+            CreateFrozenBrush(Color.FromRgb(56, 189, 248))
+        ];
+
+        private static SolidColorBrush CreateFrozenBrush(Color color)
+        {
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            return brush;
+        }
+
         private readonly Grid _root = new() { Margin = new Thickness(8, 6, 8, 6) };
         private readonly DispatcherTimer _timer;
         private readonly MediaPlayer? _wpfPlayer;
@@ -73,7 +101,7 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
             var waveSurface = new Grid
             {
                 MinHeight = minChannelHeight,
-                Background = new SolidColorBrush(Color.FromRgb(25, 28, 35)),
+                Background = WaveSurfaceBgBrush,
                 ClipToBounds = true,
                 Cursor = isMidi ? Cursors.Arrow : Cursors.Hand
             };
@@ -94,8 +122,8 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
                 {
                     MinHeight = minChannelHeight,
                     Margin = ch == 0 ? new Thickness(0) : new Thickness(0, 4, 0, 0),
-                    Background = new SolidColorBrush(Color.FromRgb(20, 23, 30)),
-                    BorderBrush = new SolidColorBrush(Color.FromRgb(42, 48, 60)),
+                    Background = TrackBgBrush,
+                    BorderBrush = TrackBorderBrush,
                     BorderThickness = new Thickness(0, 0, 0, ch < channelCount - 1 ? 1 : 0)
                 };
                 var trackGrid = new Grid();
@@ -106,14 +134,14 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
                 {
                     trackGrid.Children.Add(new Border
                     {
-                        Background = new SolidColorBrush(Color.FromArgb(180, 15, 18, 24)),
+                        Background = ChannelBadgeBgBrush,
                         CornerRadius = new CornerRadius(3),
                         Padding = new Thickness(6, 2, 6, 2),
                         Margin = new Thickness(8, 6, 0, 0),
                         HorizontalAlignment = HorizontalAlignment.Left,
                         VerticalAlignment = VerticalAlignment.Top,
                         IsHitTestVisible = false,
-                        Child = new TextBlock { Text = $"Kênh {ch + 1}", FontSize = 11, Foreground = new SolidColorBrush(channelColors[ch % channelColors.Length]) }
+                        Child = new TextBlock { Text = $"Kênh {ch + 1}", FontSize = 11, Foreground = ChannelBrushes[ch % ChannelBrushes.Length] }
                     });
                 }
                 trackBorder.Child = trackGrid;
@@ -123,8 +151,8 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
             }
 
             var overlayCanvas = new Canvas { IsHitTestVisible = false, ClipToBounds = true };
-            var selectionRect = new Rectangle { Fill = new SolidColorBrush(Color.FromArgb(65, 59, 130, 246)), Stroke = new SolidColorBrush(Color.FromRgb(96, 165, 250)), StrokeThickness = 1, Visibility = Visibility.Collapsed };
-            var playheadLine = new Line { X1 = 0, X2 = 0, Y1 = 0, Y2 = minChannelHeight, Stroke = new SolidColorBrush(Color.FromRgb(248, 113, 113)), StrokeThickness = 1.6, Visibility = isMidi ? Visibility.Collapsed : Visibility.Visible };
+            var selectionRect = new Rectangle { Fill = SelectionFillBrush, Stroke = SelectionStrokeBrush, StrokeThickness = 1, Visibility = Visibility.Collapsed };
+            var playheadLine = new Line { X1 = 0, X2 = 0, Y1 = 0, Y2 = minChannelHeight, Stroke = PlayheadBrush, StrokeThickness = 1.6, Visibility = isMidi ? Visibility.Collapsed : Visibility.Visible };
             overlayCanvas.Children.Add(selectionRect);
             overlayCanvas.Children.Add(playheadLine);
             waveSurface.Children.Add(tracksPanel);
@@ -133,15 +161,15 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
             const double timelineHeight = 24d;
             var timelineCanvas = new Canvas { ClipToBounds = true, IsHitTestVisible = false };
             var timelineOverlayCanvas = new Canvas { ClipToBounds = true, IsHitTestVisible = false };
-            var timelineSelectionRect = new Rectangle { Fill = new SolidColorBrush(Color.FromArgb(90, 59, 130, 246)), Height = timelineHeight, Visibility = Visibility.Collapsed };
-            var timelinePlayhead = new Polygon { Points = [new Point(-5, 0), new Point(5, 0), new Point(0, 8)], Fill = new SolidColorBrush(Color.FromRgb(248, 113, 113)), Visibility = isMidi ? Visibility.Collapsed : Visibility.Visible };
+            var timelineSelectionRect = new Rectangle { Fill = TimelineSelectionFillBrush, Height = timelineHeight, Visibility = Visibility.Collapsed };
+            var timelinePlayhead = new Polygon { Points = [new Point(-5, 0), new Point(5, 0), new Point(0, 8)], Fill = PlayheadBrush, Visibility = isMidi ? Visibility.Collapsed : Visibility.Visible };
             timelineOverlayCanvas.Children.Add(timelineSelectionRect);
             timelineOverlayCanvas.Children.Add(timelinePlayhead);
 
-            var timelineHost = new Grid { Height = timelineHeight, Background = new SolidColorBrush(Color.FromRgb(18, 21, 28)), ClipToBounds = true, Cursor = isMidi ? Cursors.Arrow : Cursors.Hand, Visibility = isMidi ? Visibility.Collapsed : Visibility.Visible };
+            var timelineHost = new Grid { Height = timelineHeight, Background = TimelineBgBrush, ClipToBounds = true, Cursor = isMidi ? Cursors.Arrow : Cursors.Hand, Visibility = isMidi ? Visibility.Collapsed : Visibility.Visible };
             timelineHost.Children.Add(timelineCanvas);
             timelineHost.Children.Add(timelineOverlayCanvas);
-            var timelineBorder = new Border { BorderBrush = new SolidColorBrush(Color.FromRgb(42, 48, 60)), BorderThickness = new Thickness(0, 0, 0, 1), Child = timelineHost, Visibility = isMidi ? Visibility.Collapsed : Visibility.Visible };
+            var timelineBorder = new Border { BorderBrush = TrackBorderBrush, BorderThickness = new Thickness(0, 0, 0, 1), Child = timelineHost, Visibility = isMidi ? Visibility.Collapsed : Visibility.Visible };
             AutomationProperties.SetAutomationId(timelineBorder, "AudioTimeline");
             AutomationProperties.SetName(timelineBorder, "Thanh thời gian âm thanh");
 
@@ -154,7 +182,9 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
             Grid.SetRow(waveBody, 1);
             waveLayout.Children.Add(waveBody);
 
-            var waveFrame = new Border { BorderBrush = host.TryFindBrush("BorderBrush") ?? Brushes.Gray, BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(6), ClipToBounds = true, Child = waveLayout };
+            var waveFrame = new Border { BorderThickness = new Thickness(1), ClipToBounds = true, Child = waveLayout };
+            waveFrame.SetResourceReference(Border.BorderBrushProperty, "BorderBrush");
+            waveFrame.SetResourceReference(Border.CornerRadiusProperty, "WpfPremium.ControlCornerRadius");
             AutomationProperties.SetAutomationId(waveFrame, "AudioWaveform");
             AutomationProperties.SetName(waveFrame, "Dạng sóng âm thanh");
             _root.Children.Add(waveFrame);
@@ -424,8 +454,8 @@ internal sealed class AudioPreviewHandler : IFilePreviewHandler
 
             var subtitleBanner = new Border
             {
-                Background = new SolidColorBrush(Color.FromRgb(20, 24, 33)),
-                BorderBrush = new SolidColorBrush(Color.FromRgb(48, 56, 72)),
+                Background = SubtitleBannerBgBrush,
+                BorderBrush = SubtitleBannerBorderBrush,
                 BorderThickness = new Thickness(1),
                 CornerRadius = new CornerRadius(6),
                 Padding = new Thickness(14, 10, 14, 10),

@@ -21,12 +21,13 @@ public sealed record AppearanceSettings(
     {
     }
 
-    public static AppearanceSettings Default { get; } = new("Segoe UI", 14, ComponentSize.Medium, WpfPremiumStyle.Default);
+    public static AppearanceSettings Default { get; } = new("Segoe UI Variable, Segoe UI", 13.5, ComponentSize.Medium, WpfPremiumStyle.Default);
 }
 
 public static class AppearanceSettingsManager
 {
     public const string FontFamilyResourceKey = "WpfPremium.FontFamily";
+    public const string MonoFontFamilyResourceKey = "WpfPremium.MonoFontFamily";
     public const string FontSizeResourceKey = "WpfPremium.FontSize";
     public const string SmallFontSizeResourceKey = "WpfPremium.SmallFontSize";
     public const string Heading1FontSizeResourceKey = "WpfPremium.Heading1FontSize";
@@ -102,18 +103,23 @@ public static class AppearanceSettingsManager
 
         var resources = application.Resources;
         resources[FontFamilyResourceKey] = new FontFamily(settings.FontFamily);
+        if (!resources.Contains(MonoFontFamilyResourceKey))
+        {
+            resources[MonoFontFamilyResourceKey] = new FontFamily("Cascadia Mono, Consolas, Courier New");
+        }
+
         resources[FontSizeResourceKey] = settings.FontSize;
-        resources[SmallFontSizeResourceKey] = Math.Max(8, settings.FontSize - 2);
-        resources[Heading1FontSizeResourceKey] = settings.FontSize * 2.15;
-        resources[Heading2FontSizeResourceKey] = settings.FontSize * 1.72;
-        resources[Heading3FontSizeResourceKey] = settings.FontSize * 1.43;
+        resources[SmallFontSizeResourceKey] = Math.Max(8, Math.Round(settings.FontSize - 1.5, 1));
+        resources[Heading1FontSizeResourceKey] = Math.Round(settings.FontSize * 1.63, 1);
+        resources[Heading2FontSizeResourceKey] = Math.Round(settings.FontSize * 1.333, 1);
+        resources[Heading3FontSizeResourceKey] = Math.Round(settings.FontSize * 1.148, 1);
         resources["WpfPremium.ComponentSize"] = settings.ComponentSize;
 
         var dimensions = settings.ComponentSize switch
         {
-            ComponentSize.Small => new ComponentDimensions(30, new Thickness(8, 4, 8, 4), new CornerRadius(4), 12, 14, 40, 22, new CornerRadius(11), 14, 32),
-            ComponentSize.Medium => new ComponentDimensions(34, new Thickness(10, 6, 10, 6), new CornerRadius(6), 14, 16, 44, 24, new CornerRadius(12), 18, 36),
-            ComponentSize.Large => new ComponentDimensions(42, new Thickness(14, 8, 14, 8), new CornerRadius(8), 18, 20, 52, 28, new CornerRadius(14), 20, 44),
+            ComponentSize.Small => new ComponentDimensions(28, new Thickness(10, 4, 10, 4), new CornerRadius(4), 12, 14, 36, 20, new CornerRadius(10), 14, 32),
+            ComponentSize.Medium => new ComponentDimensions(32, new Thickness(12, 6, 12, 6), new CornerRadius(6), 14, 16, 40, 22, new CornerRadius(11), 16, 36),
+            ComponentSize.Large => new ComponentDimensions(38, new Thickness(14, 8, 14, 8), new CornerRadius(8), 16, 18, 46, 26, new CornerRadius(13), 20, 42),
             _ => throw new ArgumentOutOfRangeException(nameof(settings), "Unsupported component size.")
         };
 

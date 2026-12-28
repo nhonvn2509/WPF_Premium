@@ -4,92 +4,137 @@
              xmlns:controls="clr-namespace:WPF_Premium.Controls;assembly=WPF_Premium"
              xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel MaxWidth="900" HorizontalAlignment="Left" Margin="24,24,24,24">
-            <TextBlock Text="Hộp thoại phương thức, hộp cảnh báo, ngăn trượt, bảng trượt và thông báo."
-                       FontSize="14" Foreground="{DynamicResource MutedForegroundBrush}"
-                       Margin="0,8,0,24" TextWrapping="Wrap" MaxWidth="700" />
+        <StackPanel MaxWidth="1120" Margin="32,24,32,32">
+            <TextBlock Text="Hộp thoại &amp; Thông báo"
+                       FontSize="{DynamicResource WpfPremium.Heading1FontSize}"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource ForegroundBrush}" />
+            <TextBlock Text="Hộp thoại phương thức, hộp cảnh báo, ngăn trượt, bảng trượt và thông báo nổi với bề mặt phân lớp."
+                       FontSize="{DynamicResource WpfPremium.FontSize}"
+                       Foreground="{DynamicResource MutedForegroundBrush}"
+                       Margin="0,6,0,24" TextWrapping="Wrap" MaxWidth="760" HorizontalAlignment="Left" />
 
             <Border Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}"
-                    BorderThickness="1" CornerRadius="10" Padding="24" Margin="0,0,0,24">
-                <StackPanel>
-                    <TextBlock Text="Hộp thoại phương thức" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,16" />
-                    <DockPanel>
-                        <StackPanel>
-                            <TextBlock Text="Mở hộp thoại căn giữa cửa sổ cha với nội dung tùy chỉnh." FontSize="13"
-                                       Foreground="{DynamicResource MutedForegroundBrush}" Margin="0,0,0,12" />
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Padding="24" Margin="0,0,0,20">
+                <DockPanel>
+                    <Button Content="Mở hộp thoại" Click="OpenDialog_Click"
+                            Style="{DynamicResource ButtonPrimary}" DockPanel.Dock="Right"
+                            VerticalAlignment="Center" Margin="16,0,0,0" Padding="16,8" />
+                    <StackPanel VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal">
+                            <iconPacks:PackIconMaterial Kind="MessageTextOutline" Width="17" Height="17" Foreground="{DynamicResource GroupCyanBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                            <TextBlock Text="Hộp thoại phương thức"
+                                       FontSize="{DynamicResource WpfPremium.Heading3FontSize}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource ForegroundBrush}" />
                         </StackPanel>
-                        <Button Content="Mở hộp thoại" Click="OpenDialog_Click"
-                                Style="{StaticResource ButtonOutline}" DockPanel.Dock="Right"
-                                Margin="16,0,0,0" Padding="16,8" />
-                    </DockPanel>
-                </StackPanel>
+                        <TextBlock Text="Mở hộp thoại căn giữa cửa sổ cha với nội dung tùy chỉnh."
+                                   FontSize="{DynamicResource WpfPremium.SmallFontSize}"
+                                   Foreground="{DynamicResource MutedForegroundBrush}"
+                                   Margin="0,4,0,0" />
+                    </StackPanel>
+                </DockPanel>
             </Border>
 
             <Border Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}"
-                    BorderThickness="1" CornerRadius="10" Padding="24" Margin="0,0,0,24">
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Padding="24" Margin="0,0,0,20">
                 <StackPanel>
-                    <TextBlock Text="Hộp thoại xác nhận" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,16" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <iconPacks:PackIconMaterial Kind="ShieldAlertOutline" Width="17" Height="17" Foreground="{DynamicResource GroupRoseBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Hộp thoại xác nhận"
+                                   FontSize="{DynamicResource WpfPremium.Heading3FontSize}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ForegroundBrush}" />
+                    </StackPanel>
                     <WrapPanel>
                         <Button Content="Xác nhận hành động" Click="ShowConfirm_Click"
-                                Style="{StaticResource ButtonOutline}" Margin="0,0,12,12" Padding="16,8" />
+                                Style="{DynamicResource ButtonOutline}" Margin="0,0,12,8" Padding="16,8" />
                         <Button Content="Cảnh báo nguy hiểm" Click="ShowDestructiveConfirm_Click"
-                                Style="{StaticResource ButtonDestructive}" Margin="0,0,12,12" Padding="16,8" />
+                                Style="{DynamicResource ButtonDestructive}" Margin="0,0,12,8" Padding="16,8" />
                     </WrapPanel>
                 </StackPanel>
             </Border>
 
             <Border Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}"
-                    BorderThickness="1" CornerRadius="10" Padding="24" Margin="0,0,0,24">
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Padding="24" Margin="0,0,0,20">
                 <StackPanel>
-                    <TextBlock Text="Ngăn trượt (Drawer)" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,16" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <iconPacks:PackIconMaterial Kind="DockRight" Width="17" Height="17" Foreground="{DynamicResource GroupVioletBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Ngăn trượt (Drawer)"
+                                   FontSize="{DynamicResource WpfPremium.Heading3FontSize}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ForegroundBrush}" />
+                    </StackPanel>
                     <WrapPanel>
                         <Button Content="Ngăn trái" Tag="Drawer:Left" Click="OpenPanel_Click"
-                                Style="{StaticResource ButtonOutline}" Margin="0,0,12,12" Padding="16,8" />
+                                Style="{DynamicResource ButtonViolet}" Margin="0,0,12,8" Padding="16,8" />
                         <Button Content="Ngăn trên" Tag="Drawer:Top" Click="OpenPanel_Click"
-                                Style="{StaticResource ButtonOutline}" Margin="0,0,12,12" Padding="16,8" />
+                                Style="{DynamicResource ButtonOutline}" Margin="0,0,12,8" Padding="16,8" />
                         <Button Content="Ngăn phải" Tag="Drawer:Right" Click="OpenPanel_Click"
-                                Style="{StaticResource ButtonOutline}" Margin="0,0,12,12" Padding="16,8" />
+                                Style="{DynamicResource ButtonOutline}" Margin="0,0,12,8" Padding="16,8" />
                         <Button Content="Ngăn dưới" Tag="Drawer:Bottom" Click="OpenPanel_Click"
-                                Style="{StaticResource ButtonOutline}" Margin="0,0,12,12" Padding="16,8" />
+                                Style="{DynamicResource ButtonOutline}" Margin="0,0,12,8" Padding="16,8" />
                     </WrapPanel>
                 </StackPanel>
             </Border>
 
             <Border Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}"
-                    BorderThickness="1" CornerRadius="10" Padding="24" Margin="0,0,0,24">
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Padding="24" Margin="0,0,0,20">
                 <StackPanel>
-                    <TextBlock Text="Bảng trượt (Sheet)" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,16" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <iconPacks:PackIconMaterial Kind="PageLayoutFooter" Width="17" Height="17" Foreground="{DynamicResource GroupEmeraldBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Bảng trượt (Sheet)"
+                                   FontSize="{DynamicResource WpfPremium.Heading3FontSize}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ForegroundBrush}" />
+                    </StackPanel>
                     <WrapPanel>
                         <Button Content="Bảng trượt trái" Tag="Sheet:Left" Click="OpenPanel_Click"
-                                Style="{StaticResource ButtonOutline}" Margin="0,0,12,12" Padding="16,8" />
+                                Style="{DynamicResource ButtonOutline}" Margin="0,0,12,8" Padding="16,8" />
                         <Button Content="Bảng trượt trên" Tag="Sheet:Top" Click="OpenPanel_Click"
-                                Style="{StaticResource ButtonOutline}" Margin="0,0,12,12" Padding="16,8" />
+                                Style="{DynamicResource ButtonOutline}" Margin="0,0,12,8" Padding="16,8" />
                         <Button Content="Bảng trượt phải" Tag="Sheet:Right" Click="OpenPanel_Click"
-                                Style="{StaticResource ButtonOutline}" Margin="0,0,12,12" Padding="16,8" />
+                                Style="{DynamicResource ButtonOutline}" Margin="0,0,12,8" Padding="16,8" />
                         <Button Content="Bảng trượt dưới" Tag="Sheet:Bottom" Click="OpenPanel_Click"
-                                Style="{StaticResource ButtonOutline}" Margin="0,0,12,12" Padding="16,8" />
+                                Style="{DynamicResource ButtonEmerald}" Margin="0,0,12,8" Padding="16,8" />
                     </WrapPanel>
                 </StackPanel>
             </Border>
 
             <Border Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}"
-                    BorderThickness="1" CornerRadius="10" Padding="24">
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Padding="24">
                 <StackPanel>
-                    <TextBlock Text="Thông báo (Toast)" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,16" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                        <iconPacks:PackIconMaterial Kind="BellRingOutline" Width="17" Height="17" Foreground="{DynamicResource GroupAmberBrush}" Margin="0,0,8,0" VerticalAlignment="Center" />
+                        <TextBlock Text="Thông báo (Toast)"
+                                   FontSize="{DynamicResource WpfPremium.Heading3FontSize}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ForegroundBrush}" />
+                    </StackPanel>
                     <WrapPanel>
                         <Button Content="Thành công" Click="ShowToast_Click" Tag="Success"
-                                Style="{StaticResource ButtonOutline}" Margin="0,0,12,12" Padding="16,8" />
+                                Style="{DynamicResource ButtonEmerald}" Margin="0,0,12,8" Padding="16,8" />
                         <Button Content="Cảnh báo" Click="ShowToast_Click" Tag="Warning"
-                                Style="{StaticResource ButtonOutline}" Margin="0,0,12,12" Padding="16,8" />
+                                Style="{DynamicResource ButtonAmber}" Margin="0,0,12,8" Padding="16,8" />
                         <Button Content="Lỗi" Click="ShowToast_Click" Tag="Error"
-                                Style="{StaticResource ButtonOutline}" Margin="0,0,12,12" Padding="16,8" />
+                                Style="{DynamicResource ButtonRose}" Margin="0,0,12,8" Padding="16,8" />
                         <Button Content="Thông tin" Click="ShowToast_Click" Tag="Info"
-                                Style="{StaticResource ButtonOutline}" Margin="0,0,12,12" Padding="16,8" />
+                                Style="{DynamicResource ButtonCyan}" Margin="0,0,12,8" Padding="16,8" />
                     </WrapPanel>
                 </StackPanel>
             </Border>

@@ -5,13 +5,13 @@
              xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
              MinWidth="220"
              HorizontalAlignment="Left"
-             Height="34">
+             MinHeight="{DynamicResource WpfPremium.ControlMinHeight}">
     <Grid>
         <ToggleButton x:Name="RangeToggle"
                       Click="RangeToggle_Click"
                       AutomationProperties.AutomationId="DateRangePickerOpenButton"
                       AutomationProperties.Name="Chọn khoảng thời gian"
-                      Style="{StaticResource ComboBoxToggle}">
+                      Style="{DynamicResource ComboBoxToggle}">
             <Grid>
                 <TextBlock Text="{Binding DisplayText, RelativeSource={RelativeSource AncestorType={x:Type controls:DateTimeRangeCalendar}}}"
                            AutomationProperties.AutomationId="DateRangeSummary"
@@ -56,19 +56,19 @@
                     <WrapPanel x:Name="PresetPanel" Margin="0,0,0,10">
                         <Button Content="Hôm qua" Tag="Yesterday" Click="Preset_Click"
                                 AutomationProperties.AutomationId="DateRangePresetYesterday"
-                                Style="{StaticResource ButtonOutline}" Margin="0,0,6,0" />
+                                Style="{DynamicResource ButtonOutline}" Margin="0,0,6,0" />
                         <Button Content="Hôm nay" Tag="Today" Click="Preset_Click"
                                 AutomationProperties.AutomationId="DateRangePresetToday"
-                                Style="{StaticResource ButtonOutline}" Margin="0,0,6,0" />
+                                Style="{DynamicResource ButtonOutline}" Margin="0,0,6,0" />
                         <Button Content="7 ngày qua" Tag="Last7Days" Click="Preset_Click"
                                 AutomationProperties.AutomationId="DateRangePresetLast7Days"
-                                Style="{StaticResource ButtonOutline}" Margin="0,0,6,0" />
+                                Style="{DynamicResource ButtonOutline}" Margin="0,0,6,0" />
                         <Button Content="30 ngày qua" Tag="Last30Days" Click="Preset_Click"
                                 AutomationProperties.AutomationId="DateRangePresetLast30Days"
-                                Style="{StaticResource ButtonOutline}" Margin="0,0,6,0" />
+                                Style="{DynamicResource ButtonOutline}" Margin="0,0,6,0" />
                         <Button Content="Tùy chỉnh" Tag="Custom" Click="Preset_Click"
                                 AutomationProperties.AutomationId="DateRangePresetCustom"
-                                Style="{StaticResource ButtonOutline}" />
+                                Style="{DynamicResource ButtonOutline}" />
                     </WrapPanel>
                     <Grid Margin="0,0,0,4">
                         <Grid.ColumnDefinitions>
@@ -79,14 +79,14 @@
                         <Button Click="PreviousMonth_Click"
                                 AutomationProperties.AutomationId="DateRangePreviousMonth"
                                 AutomationProperties.Name="Tháng trước"
-                                Style="{StaticResource ButtonGhost}"
+                                Style="{DynamicResource ButtonGhost}"
                                 Padding="0" MinHeight="28">
                             <iconPacks:PackIconMaterial Kind="ChevronLeft" Width="14" Height="14" />
                         </Button>
                         <Button Grid.Column="2" Click="NextMonth_Click"
                                 AutomationProperties.AutomationId="DateRangeNextMonth"
                                 AutomationProperties.Name="Tháng sau"
-                                Style="{StaticResource ButtonGhost}"
+                                Style="{DynamicResource ButtonGhost}"
                                 Padding="0" MinHeight="28">
                             <iconPacks:PackIconMaterial Kind="ChevronRight" Width="14" Height="14" />
                         </Button>
@@ -112,7 +112,7 @@
                                                   ShowNavigationButtons="False"
                                                   RangeSelectionChanged="RangeCalendar_RangeSelectionChanged" />
                     </Grid>
-                    <Separator Style="{StaticResource Marker}" Margin="0,8" />
+                    <Separator Style="{DynamicResource Marker}" Margin="0,8" />
                     <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -128,13 +128,13 @@
                                        FontWeight="Medium" Margin="0,3,0,6" />
                             <StackPanel Orientation="Horizontal">
                                 <controls:ComboBoxControl x:Name="StartHour" Width="64" MinWidth="0"
-                                                          Height="28" SearchEnabled="False" Placeholder="hh" />
+                                                          SearchEnabled="False" Placeholder="hh" />
                                 <TextBlock Text=":" VerticalAlignment="Center" Margin="4,0" />
                                 <controls:ComboBoxControl x:Name="StartMinute" Width="64" MinWidth="0"
-                                                          Height="28" SearchEnabled="False" Placeholder="mm" />
+                                                          SearchEnabled="False" Placeholder="mm" />
                                 <TextBlock Text=":" VerticalAlignment="Center" Margin="4,0" />
                                 <controls:ComboBoxControl x:Name="StartSecond" Width="64" MinWidth="0"
-                                                          Height="28" SearchEnabled="False" Placeholder="ss" />
+                                                          SearchEnabled="False" Placeholder="ss" />
                             </StackPanel>
                         </StackPanel>
                         <StackPanel Grid.Column="2">
@@ -146,13 +146,13 @@
                                        FontWeight="Medium" Margin="0,3,0,6" />
                             <StackPanel Orientation="Horizontal">
                                 <controls:ComboBoxControl x:Name="EndHour" Width="64" MinWidth="0"
-                                                          Height="28" SearchEnabled="False" Placeholder="hh" />
+                                                          SearchEnabled="False" Placeholder="hh" />
                                 <TextBlock Text=":" VerticalAlignment="Center" Margin="4,0" />
                                 <controls:ComboBoxControl x:Name="EndMinute" Width="64" MinWidth="0"
-                                                          Height="28" SearchEnabled="False" Placeholder="mm" />
+                                                          SearchEnabled="False" Placeholder="mm" />
                                 <TextBlock Text=":" VerticalAlignment="Center" Margin="4,0" />
                                 <controls:ComboBoxControl x:Name="EndSecond" Width="64" MinWidth="0"
-                                                          Height="28" SearchEnabled="False" Placeholder="ss" />
+                                                          SearchEnabled="False" Placeholder="ss" />
                             </StackPanel>
                         </StackPanel>
                     </Grid>
@@ -167,13 +167,13 @@
                                 Margin="0,14,0,0">
                         <Button Content="Xóa" Click="Clear_Click"
                                 AutomationProperties.AutomationId="DateRangeClearButton"
-                                Style="{StaticResource ButtonGhost}" />
+                                Style="{DynamicResource ButtonGhost}" />
                         <Button Content="Hủy" Click="Cancel_Click"
                                 AutomationProperties.AutomationId="DateRangeCancelButton"
-                                Style="{StaticResource ButtonOutline}" Margin="6,0,0,0" />
+                                Style="{DynamicResource ButtonOutline}" Margin="6,0,0,0" />
                         <Button Content="Áp dụng" Click="Apply_Click"
                                 AutomationProperties.AutomationId="DateRangeApplyButton"
-                                Style="{StaticResource ButtonPrimary}" Margin="6,0,0,0" />
+                                Style="{DynamicResource ButtonPrimary}" Margin="6,0,0,0" />
                     </StackPanel>
                 </StackPanel>
             </Border>

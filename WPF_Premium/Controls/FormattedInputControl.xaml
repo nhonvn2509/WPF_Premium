@@ -1,9 +1,9 @@
 <UserControl x:Class="WPF_Premium.Controls.FormattedInputControl"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             MinHeight="28">
+             MinHeight="{DynamicResource WpfPremium.ControlMinHeight}">
     <Grid>
-        <TextBox x:Name="PART_Input" Style="{StaticResource Input}"
+        <TextBox x:Name="PART_Input" Style="{DynamicResource Input}"
                  Tag="{Binding Placeholder, RelativeSource={RelativeSource AncestorType={x:Type UserControl}}}"
                  TextChanged="Input_TextChanged" PreviewTextInput="Input_PreviewTextInput"
                  PreviewKeyDown="Input_PreviewKeyDown" />

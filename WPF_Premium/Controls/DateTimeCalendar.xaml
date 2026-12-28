@@ -5,13 +5,13 @@
              xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
              MinWidth="190"
              HorizontalAlignment="Left"
-             Height="34">
+             MinHeight="{DynamicResource WpfPremium.ControlMinHeight}">
     <Grid>
         <ToggleButton x:Name="DateToggle"
                       AutomationProperties.AutomationId="DateTimeCalendarOpenButton"
                       Checked="DateToggle_CheckedChanged"
                       Unchecked="DateToggle_CheckedChanged"
-                      Style="{StaticResource ComboBoxToggle}">
+                      Style="{DynamicResource ComboBoxToggle}">
             <Grid>
                 <TextBlock x:Name="SelectedDateTextBlock"
                            Text="{Binding SelectedDateTimeText, RelativeSource={RelativeSource AncestorType={x:Type controls:DateTimeCalendar}}}"
@@ -52,11 +52,11 @@
                             Content="Hôm nay"
                             HorizontalAlignment="Right"
                             Margin="0,6,0,0"
-                            Style="{StaticResource ButtonGhost}"
+                            Style="{DynamicResource ButtonGhost}"
                             AutomationProperties.AutomationId="DateTimeCalendarTodayButton"
                             Click="TodayButton_Click" />
                     <StackPanel x:Name="TimeSelector">
-                        <Separator Style="{StaticResource Marker}" />
+                        <Separator Style="{DynamicResource Marker}" />
                         <TextBlock Text="THỜI GIAN"
                                    FontSize="11"
                                    Foreground="{DynamicResource MutedForegroundBrush}"
@@ -65,7 +65,6 @@
                             <controls:ComboBoxControl x:Name="HourPicker"
                                                       Width="72"
                                                       MinWidth="0"
-                                                      Height="28"
                                                       SearchEnabled="False"
                                                       Placeholder="giờ" />
                             <TextBlock Text=":"
@@ -74,7 +73,6 @@
                             <controls:ComboBoxControl x:Name="MinutePicker"
                                                       Width="72"
                                                       MinWidth="0"
-                                                      Height="28"
                                                       SearchEnabled="False"
                                                       Placeholder="phút" />
                         </StackPanel>

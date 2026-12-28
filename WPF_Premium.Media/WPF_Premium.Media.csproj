@@ -28,6 +28,10 @@
     <Compile Include="Subtitles\SubtitleSegment.cs" />
     <Compile Include="Subtitles\OfflineAudioSubtitleService.cs" />
     <Compile Include="OfflineTranslationService.cs" />
+    <Compile Include="PreviewTranslationMenu.cs" />
+    <Compile Include="TranslationLanguageEnums.cs" />
+    <Compile Include="TranslationConstants.cs" />
+    <Compile Include="TranslationTextHelper.cs" />
     <Content Include="TranslationModels\en-vi\**\*;TranslationModels\zh-en\**\*;TranslationModels\MPL-2.0.txt;TranslationModels\README.md">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>

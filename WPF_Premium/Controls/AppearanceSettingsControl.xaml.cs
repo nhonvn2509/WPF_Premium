@@ -282,8 +282,17 @@ internal static class AppearanceSettingsDialog
         return panel;
     }
 
-    private static Brush GetBrush(Application application, string key, Color fallback) =>
-        application.TryFindResource(key) as Brush ?? new SolidColorBrush(fallback);
+    private static Brush GetBrush(Application application, string key, Color fallback)
+    {
+        if (application.TryFindResource(key) is Brush resourceBrush)
+        {
+            return resourceBrush;
+        }
+
+        var brush = new SolidColorBrush(fallback);
+        brush.Freeze();
+        return brush;
+    }
 
     private sealed record ComponentSizeOption(string Label, ComponentSize Size);
     private sealed record StyleOption(string Label, WpfPremiumStyle Style);

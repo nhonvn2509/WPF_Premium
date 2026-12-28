@@ -1,7 +1,10 @@
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using MahApps.Metro.IconPacks;
+using WPF_Premium.Themes;
 
 namespace WPF_Premium.Controls;
 
@@ -93,12 +96,88 @@ public class PremiumWindow : Window
         set => SetValue(TitleBarHeightProperty, value);
     }
 
+    private const int DwmwaUseImmersiveDarkModeBefore20H1 = 19;
+    private const int DwmwaUseImmersiveDarkMode = 20;
+    private const int DwmwaWindowCornerPreference = 33;
+    private const int DwmwcpRound = 2;
+
     private Border? _windowRoot;
     private FrameworkElement? _titleBar;
     private Button? _minimizeButton;
     private Button? _maximizeButton;
     private Button? _closeButton;
     private PackIconMaterial? _maximizeIcon;
+    private bool _isThemeSubscribed;
+
+    [DllImport("dwmapi.dll", PreserveSig = true)]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int attrValue, int attrSize);
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        ApplyDwmChrome();
+        if (!_isThemeSubscribed)
+        {
+            ThemeManager.ThemeChanged += OnThemeChanged;
+            _isThemeSubscribed = true;
+        }
+    }
+
+    protected override void OnClosed(EventArgs e)
+    {
+        if (_isThemeSubscribed)
+        {
+            ThemeManager.ThemeChanged -= OnThemeChanged;
+            _isThemeSubscribed = false;
+        }
+
+        base.OnClosed(e);
+    }
+
+    private void OnThemeChanged(object? sender, EventArgs e)
+    {
+        if (Dispatcher.CheckAccess())
+        {
+            ApplyDwmDarkMode();
+        }
+        else
+        {
+            Dispatcher.BeginInvoke(new Action(ApplyDwmDarkMode));
+        }
+    }
+
+    private void ApplyDwmChrome()
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd == IntPtr.Zero)
+        {
+            return;
+        }
+
+        var cornerPreference = DwmwcpRound;
+        _ = DwmSetWindowAttribute(hwnd, DwmwaWindowCornerPreference, ref cornerPreference, sizeof(int));
+        ApplyDwmDarkMode(hwnd);
+    }
+
+    private void ApplyDwmDarkMode()
+    {
+        var hwnd = new WindowInteropHelper(this).Handle;
+        if (hwnd != IntPtr.Zero)
+        {
+            ApplyDwmDarkMode(hwnd);
+        }
+    }
+
+    private static void ApplyDwmDarkMode(IntPtr hwnd)
+    {
+        var isDark = Application.Current is not null &&
+                     ThemeManager.GetCurrentTheme(Application.Current) == WpfPremiumTheme.Dark;
+        var darkValue = isDark ? 1 : 0;
+        if (DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkMode, ref darkValue, sizeof(int)) != 0)
+        {
+            _ = DwmSetWindowAttribute(hwnd, DwmwaUseImmersiveDarkModeBefore20H1, ref darkValue, sizeof(int));
+        }
+    }
 
     public override void OnApplyTemplate()
     {

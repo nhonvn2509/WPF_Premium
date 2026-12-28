@@ -89,12 +89,21 @@ public sealed class DataTableControl : UserControl
         _summary.SetResourceReference(ForegroundProperty, "MutedForegroundBrush");
         AutomationProperties.SetAutomationId(_summary, "DataTableSummary");
 
-        var header = new Grid { Margin = new Thickness(0, 0, 0, 10) };
+        var header = new Grid();
         header.ColumnDefinitions.Add(new ColumnDefinition());
         header.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         Grid.SetColumn(_summary, 1);
         header.Children.Add(_searchBox);
         header.Children.Add(_summary);
+
+        var headerBar = new Border
+        {
+            Padding = new Thickness(12, 8, 12, 8),
+            BorderThickness = new Thickness(0, 0, 0, 1),
+            Child = header
+        };
+        headerBar.SetResourceReference(Border.BackgroundProperty, "ToolbarBrush");
+        headerBar.SetResourceReference(Border.BorderBrushProperty, "BorderBrush");
 
         _table = new Table
         {
@@ -115,30 +124,45 @@ public sealed class DataTableControl : UserControl
         {
             PageCount = 1,
             CurrentPage = 1,
-            HorizontalAlignment = HorizontalAlignment.Right,
-            Margin = new Thickness(0, 8, 0, 0)
+            HorizontalAlignment = HorizontalAlignment.Right
         };
         _pagination.SetResourceReference(FrameworkElement.StyleProperty, "Pagination");
         AutomationProperties.SetAutomationId(_pagination, "DataTablePagination");
         _pagination.PageChanged += Pagination_PageChanged;
 
+        var footerBar = new Border
+        {
+            Padding = new Thickness(12, 8, 12, 8),
+            BorderThickness = new Thickness(0, 1, 0, 0),
+            Child = _pagination
+        };
+        footerBar.SetResourceReference(Border.BackgroundProperty, "MenuBarBrush");
+        footerBar.SetResourceReference(Border.BorderBrushProperty, "BorderBrush");
+
         _errorText = new TextBlock
         {
             TextWrapping = TextWrapping.Wrap,
             Visibility = Visibility.Collapsed,
-            Margin = new Thickness(0, 8, 0, 0)
+            Margin = new Thickness(12, 8, 12, 8)
         };
         _errorText.SetResourceReference(ForegroundProperty, "DestructiveBrush");
 
         var layout = new DockPanel();
-        DockPanel.SetDock(_pagination, Dock.Bottom);
+        DockPanel.SetDock(footerBar, Dock.Bottom);
         DockPanel.SetDock(_errorText, Dock.Bottom);
-        DockPanel.SetDock(header, Dock.Top);
-        layout.Children.Add(_pagination);
+        DockPanel.SetDock(headerBar, Dock.Top);
+        layout.Children.Add(footerBar);
         layout.Children.Add(_errorText);
-        layout.Children.Add(header);
+        layout.Children.Add(headerBar);
         layout.Children.Add(_table);
-        Content = layout;
+
+        var surface = new Border
+        {
+            ClipToBounds = true,
+            Child = layout
+        };
+        ControlHelpers.ApplySurfaceBorderTokens(surface);
+        Content = surface;
 
         _searchTimer = new DispatcherTimer(DispatcherPriority.Background)
         {

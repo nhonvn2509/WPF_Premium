@@ -21,6 +21,16 @@ namespace WPF_Premium.Controls;
 
 internal static class RichPreviewHelpers
 {
+    private static readonly SolidColorBrush AlternatingRowBrush = CreateFrozenBrush(System.Windows.Media.Color.FromArgb(16, 128, 128, 128));
+    private static readonly SolidColorBrush OfflineHtmlForegroundBrush = CreateFrozenBrush(System.Windows.Media.Color.FromRgb(0x20, 0x21, 0x24));
+
+    private static SolidColorBrush CreateFrozenBrush(System.Windows.Media.Color color)
+    {
+        var brush = new SolidColorBrush(color);
+        brush.Freeze();
+        return brush;
+    }
+
     private static readonly Lazy<bool> IsWebView2Available = new(() =>
     {
         try
@@ -109,7 +119,7 @@ internal static class RichPreviewHelpers
             CanUserAddRows = false,
             GridLinesVisibility = DataGridGridLinesVisibility.Horizontal,
             HeadersVisibility = DataGridHeadersVisibility.Column,
-            AlternatingRowBackground = new SolidColorBrush(System.Windows.Media.Color.FromArgb(16, 128, 128, 128))
+            AlternatingRowBackground = AlternatingRowBrush
         };
         ApplyThemedDataGrid(grid);
         grid.Columns.Add(new DataGridTextColumn { Header = "Đường dẫn", Binding = new Binding(nameof(ArchiveItemRow.Path)), Width = new DataGridLength(1, DataGridLengthUnitType.Star) });
@@ -360,7 +370,7 @@ internal static class RichPreviewHelpers
             SelectionUnit = DataGridSelectionUnit.Cell,
             GridLinesVisibility = DataGridGridLinesVisibility.All,
             HeadersVisibility = DataGridHeadersVisibility.Column,
-            AlternatingRowBackground = new SolidColorBrush(System.Windows.Media.Color.FromArgb(16, 128, 128, 128))
+            AlternatingRowBackground = AlternatingRowBrush
         };
         PreviewTranslationMenu.Attach(dataGrid, GetSelectedSpreadsheetText);
         dataGrid.PreviewMouseRightButtonDown += (_, args) =>
@@ -575,7 +585,7 @@ internal static class RichPreviewHelpers
         var doc = new FlowDocument
         {
             Background = Brushes.White,
-            Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x20, 0x21, 0x24)),
+            Foreground = OfflineHtmlForegroundBrush,
             FontFamily = new FontFamily("Segoe UI, Arial"),
             FontSize = 14,
             PagePadding = new Thickness(24),

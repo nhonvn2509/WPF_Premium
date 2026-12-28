@@ -93,6 +93,16 @@ internal sealed class VideoPreviewHandler : IFilePreviewHandler
 
         public FrameworkElement View => _grid;
 
+        private static readonly SolidColorBrush StatusOverlayBrush = CreateFrozenBrush(Color.FromArgb(210, 25, 28, 35));
+        private static readonly SolidColorBrush ControlBarBackgroundBrush = CreateFrozenBrush(Color.FromArgb(220, 18, 20, 26));
+
+        private static SolidColorBrush CreateFrozenBrush(Color color)
+        {
+            var brush = new SolidColorBrush(color);
+            brush.Freeze();
+            return brush;
+        }
+
         public VideoPreviewSession(string path, IPreviewHost host)
         {
             var primaryStyle = host.TryFindStyle("ButtonPrimary");
@@ -105,7 +115,7 @@ internal sealed class VideoPreviewHandler : IFilePreviewHandler
                 HorizontalAlignment = HorizontalAlignment.Center,
                 VerticalAlignment = VerticalAlignment.Center,
                 Padding = new Thickness(10),
-                Background = new SolidColorBrush(Color.FromArgb(210, 25, 28, 35))
+                Background = StatusOverlayBrush
             };
             AutomationProperties.SetAutomationId(status, "VideoPreviewStatus");
             _grid.Children.Add(status);
@@ -210,15 +220,16 @@ internal sealed class VideoPreviewHandler : IFilePreviewHandler
             barLayout.Children.Add(seek);
             barLayout.Children.Add(controlsRow);
 
-            _grid.Children.Add(new Border
+            var controlBar = new Border
             {
                 VerticalAlignment = VerticalAlignment.Bottom,
-                Background = new SolidColorBrush(Color.FromArgb(220, 18, 20, 26)),
+                Background = ControlBarBackgroundBrush,
                 Padding = new Thickness(10, 8, 10, 8),
                 Margin = new Thickness(12),
-                CornerRadius = new CornerRadius(6),
                 Child = barLayout
-            });
+            };
+            controlBar.SetResourceReference(Border.CornerRadiusProperty, "WpfPremium.ControlCornerRadius");
+            _grid.Children.Add(controlBar);
 
             _ = Task.Run(() => host.SharedVlc).ContinueWith(task => _grid.Dispatcher.BeginInvoke(() =>
             {

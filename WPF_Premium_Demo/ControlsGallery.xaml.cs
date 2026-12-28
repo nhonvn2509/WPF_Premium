@@ -70,17 +70,24 @@ public partial class ControlsGallery : UserControl
         };
         var demoRows = new[]
         {
-            new DemoTableRow("Ngăn xếp", "Sẵn sàng"),
-            new DemoTableRow("Lịch", "Sẵn sàng"),
-            new DemoTableRow("Cây điều hướng", "Đang xem xét"),
-            new DemoTableRow("Thanh công cụ", "Sẵn sàng"),
-            new DemoTableRow("Bảng dữ liệu", "Đã cập nhật"),
-            new DemoTableRow("Nhãn trạng thái", "Sẵn sàng"),
-            new DemoTableRow("Tiến trình nhiều bước", "Đang xử lý"),
-            new DemoTableRow("Bản đồ ngoại tuyến", "Sẵn sàng")
+            new DemoTableRow("VS-1041", "08:14:22", "10.24.18.101", "172.16.4.12", "00:02:18", "Ngăn xếp", "Sẵn sàng"),
+            new DemoTableRow("VS-1042", "08:16:05", "10.24.18.104", "172.16.4.18", "00:00:45", "Lịch", "Sẵn sàng"),
+            new DemoTableRow("VS-1043", "08:19:40", "10.24.19.202", "172.16.5.21", "00:05:12", "Cây điều hướng", "Đang xem xét"),
+            new DemoTableRow("VS-1044", "08:22:11", "10.24.19.208", "172.16.5.30", "00:01:33", "Thanh công cụ", "Sẵn sàng"),
+            new DemoTableRow("VS-1045", "08:25:54", "10.24.20.115", "172.16.6.44", "00:03:09", "Bảng dữ liệu", "Đã cập nhật"),
+            new DemoTableRow("VS-1046", "08:28:17", "10.24.20.119", "172.16.6.52", "00:00:58", "Nhãn trạng thái", "Sẵn sàng"),
+            new DemoTableRow("VS-1047", "08:31:02", "10.24.21.130", "172.16.7.61", "00:04:27", "Tiến trình nhiều bước", "Đang xử lý"),
+            new DemoTableRow("VS-1048", "08:34:49", "10.24.21.142", "172.16.7.75", "00:01:51", "Bản đồ ngoại tuyến", "Sẵn sàng")
         };
         demoRows = demoRows.Concat(Enumerable.Range(1, 32)
-            .Select(index => new DemoTableRow($"Bản ghi mẫu {index:000}", "Sẵn sàng")))
+            .Select(index => new DemoTableRow(
+                $"VS-{1048 + index}",
+                $"08:{35 + (index % 24):00}:{(index * 7) % 60:00}",
+                $"10.24.{22 + (index % 8)}.{100 + index}",
+                $"172.16.{8 + (index % 5)}.{10 + index}",
+                $"00:0{index % 6}:{(index * 13) % 60:00}",
+                $"Bản ghi mẫu {index:000}",
+                "Sẵn sàng")))
             .ToArray();
         Table.SearchableColumns.Add(nameof(DemoTableRow.Name));
         Table.SortableColumns.Add(nameof(DemoTableRow.Name));
@@ -328,11 +335,11 @@ public partial class ControlsGallery : UserControl
             TextWrapping = TextWrapping.NoWrap,
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
             HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
-            FontFamily = new FontFamily("Consolas"),
-            FontSize = 11,
-            Padding = new Thickness(8),
+            FontSize = 12,
+            Padding = new Thickness(12),
             MaxHeight = 320
         };
+        codeText.SetResourceReference(Control.FontFamilyProperty, "WpfPremium.MonoFontFamily");
         codeText.SetResourceReference(Control.BackgroundProperty, "BackgroundBrush");
         codeText.SetResourceReference(Control.ForegroundProperty, "ForegroundBrush");
         codeText.SetResourceReference(Control.BorderBrushProperty, "BorderBrush");
@@ -500,9 +507,9 @@ public partial class ControlsGallery : UserControl
         var keywordButton = new Button
         {
             Content = "Tìm",
-            Style = (Style)FindResource("ButtonSecondary"),
             Padding = new Thickness(8, 4, 8, 4)
         };
+        keywordButton.SetResourceReference(FrameworkElement.StyleProperty, "ButtonSecondary");
         DockPanel.SetDock(keywordButton, Dock.Right);
         keywordGroup.Children.Add(keywordButton);
         keywordGroup.Children.Add(keywordInput);
@@ -510,10 +517,10 @@ public partial class ControlsGallery : UserControl
         var descriptionInput = new TextBox
         {
             Tag = "Mô tả dự án",
-            Style = (Style)FindResource("Textarea"),
             AcceptsReturn = true,
             MinHeight = 64
         };
+        descriptionInput.SetResourceReference(FrameworkElement.StyleProperty, "Textarea");
         var descriptionField = AddFormField(form, "Mô tả", descriptionInput);
         var termsInput = new CheckBox { Content = "Tôi đồng ý với điều khoản" };
         var termsField = AddFormField(form, "Điều khoản", termsInput);
@@ -526,17 +533,17 @@ public partial class ControlsGallery : UserControl
         var frameworkInput = new ComboBoxControl
         {
             Placeholder = "Chọn nền tảng",
-            ItemsSource = new[] { "WPF", "Avalonia", "WinUI" },
-            Style = (Style)FindResource("Combobox")
+            ItemsSource = new[] { "WPF", "Avalonia", "WinUI" }
         };
+        frameworkInput.SetResourceReference(FrameworkElement.StyleProperty, "Combobox");
         var frameworkField = AddFormField(form, "Nền tảng", frameworkInput);
         var technologyInput = new MultiSelectControl
         {
             Placeholder = "Chọn công nghệ",
             ItemsSource = new[] { "WPF", "Avalonia", "WinUI", "MAUI" },
-            Style = (Style)FindResource("MultiSelect"),
             MinHeight = 42
         };
+        technologyInput.SetResourceReference(FrameworkElement.StyleProperty, "MultiSelect");
         var technologyField = AddFormField(form, "Công nghệ", technologyInput);
         var status = new TextBlock
         {
@@ -545,9 +552,9 @@ public partial class ControlsGallery : UserControl
         var validateButton = new Button
         {
             Content = "Kiểm tra biểu mẫu",
-            Style = (Style)FindResource("ButtonPrimary"),
             HorizontalAlignment = HorizontalAlignment.Left
         };
+        validateButton.SetResourceReference(FrameworkElement.StyleProperty, "ButtonPrimary");
         validateButton.Click += (_, _) =>
         {
             nameField.Error = string.IsNullOrWhiteSpace(nameInput.Text) ? "Vui lòng nhập tên dự án." : null;
@@ -577,7 +584,7 @@ public partial class ControlsGallery : UserControl
             status.Text = isValid
                 ? "Biểu mẫu hợp lệ. Tất cả trường đã được kiểm tra."
                 : "Vui lòng sửa các trường được đánh dấu trước khi tiếp tục.";
-            status.Foreground = (Brush)FindResource(isValid ? "PrimaryBrush" : "DestructiveBrush");
+            status.SetResourceReference(TextBlock.ForegroundProperty, isValid ? "PrimaryBrush" : "DestructiveBrush");
         };
         var layout = new Grid();
         layout.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
@@ -595,11 +602,11 @@ public partial class ControlsGallery : UserControl
         actions.Children.Add(status);
         var footer = new Border
         {
-            BorderBrush = (Brush)FindResource("BorderBrush"),
             BorderThickness = new Thickness(0, 1, 0, 0),
             Padding = new Thickness(0, 10, 0, 0),
             Child = actions
         };
+        footer.SetResourceReference(Border.BorderBrushProperty, "BorderBrush");
         Grid.SetRow(footer, 1);
         layout.Children.Add(footer);
         return layout;
@@ -611,9 +618,9 @@ public partial class ControlsGallery : UserControl
         {
             Label = label,
             IsRequired = true,
-            Content = input,
-            Style = (Style)FindResource("Field")
+            Content = input
         };
+        field.SetResourceReference(FrameworkElement.StyleProperty, "Field");
         parent.Children.Add(field);
         return field;
     }
@@ -653,7 +660,14 @@ public partial class ControlsGallery : UserControl
         ToastService.Show(owner, $"Đã chọn: {action}.", ToastKind.Success);
     }
 
-    private sealed record DemoTableRow(string Name, string Status);
+    private sealed record DemoTableRow(
+        string Id,
+        string Timestamp,
+        string SourceIp,
+        string DestIp,
+        string Duration,
+        string Name,
+        string Status);
 
     private sealed class DemoTableDataSource(IReadOnlyList<DemoTableRow> rows) : ITableDataSource
     {

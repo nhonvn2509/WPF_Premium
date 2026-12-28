@@ -4,11 +4,11 @@
              xmlns:controls="clr-namespace:WPF_Premium.Controls"
              xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
              MinWidth="180"
-             Height="28">
+             MinHeight="{DynamicResource WpfPremium.ControlMinHeight}">
     <Grid>
         <ToggleButton x:Name="MultiSelectToggle"
                       IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource AncestorType={x:Type controls:MultiSelectControl}}, Mode=TwoWay}"
-                      Style="{StaticResource ComboBoxToggle}">
+                      Style="{DynamicResource ComboBoxToggle}">
             <Grid>
                 <TextBlock Text="{Binding DisplayText, RelativeSource={RelativeSource AncestorType={x:Type controls:MultiSelectControl}}}"
                            TextTrimming="CharacterEllipsis"
@@ -55,13 +55,13 @@
                     <Button Content="Xóa lựa chọn"
                                 DockPanel.Dock="Right"
                                 Click="ClearSelection_Click"
-                                Style="{StaticResource ButtonLink}"
+                                Style="{DynamicResource ButtonLink}"
                                 Margin="8,0,0,0" />
                         <TextBox x:Name="SearchBox"
                                  Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                                  Visibility="{Binding SearchEnabled, Converter={StaticResource WpfPremiumBooleanToVisibilityConverter}}"
                                  Padding="6,3"
-                                 MinHeight="28"
+                                 MinHeight="{DynamicResource WpfPremium.ControlMinHeight}"
                                  ToolTip="Nhập để lọc các lựa chọn" />
                     </DockPanel>
                     <Grid>

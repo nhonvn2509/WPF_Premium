@@ -56,7 +56,7 @@ internal static class ControlHelpers
     public static void ApplyControlBorderTokens(Border border, string backgroundKey = WpfPremiumResourceKeys.InputBrush)
     {
         border.SetResourceReference(Border.BackgroundProperty, backgroundKey);
-        border.SetResourceReference(Border.BorderBrushProperty, WpfPremiumResourceKeys.BorderBrush);
+        border.SetResourceReference(Border.BorderBrushProperty, "InputBorderBrush");
         border.SetResourceReference(Border.BorderThicknessProperty, WpfPremiumResourceKeys.ControlBorderThickness);
         border.SetResourceReference(Border.CornerRadiusProperty, WpfPremiumResourceKeys.ControlCornerRadius);
         border.SetResourceReference(FrameworkElement.MinHeightProperty, WpfPremiumResourceKeys.ControlMinHeight);

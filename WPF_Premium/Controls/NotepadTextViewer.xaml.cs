@@ -412,12 +412,30 @@ public partial class NotepadTextViewer : UserControl
         return false;
     }
 
+    private static readonly SolidColorBrush EditorSelectionBrush = CreateFrozenBrush(Color.FromArgb(0x66, 0x26, 0x7F, 0xFF));
+    private static readonly SolidColorBrush EditorCurrentLineBackground = CreateFrozenBrush(Color.FromArgb(0x1E, 0x4A, 0x90, 0xE2));
+    private static readonly Pen EditorCurrentLineBorderPen = CreateFrozenPen(Color.FromArgb(0x38, 0x4A, 0x90, 0xE2), 1);
+
+    private static SolidColorBrush CreateFrozenBrush(Color color)
+    {
+        var brush = new SolidColorBrush(color);
+        brush.Freeze();
+        return brush;
+    }
+
+    private static Pen CreateFrozenPen(Color color, double thickness)
+    {
+        var pen = new Pen(CreateFrozenBrush(color), thickness);
+        pen.Freeze();
+        return pen;
+    }
+
     private void ApplyEditorAppearance()
     {
-        Editor.TextArea.SelectionBrush = new SolidColorBrush(Color.FromArgb(0x66, 0x26, 0x7F, 0xFF));
+        Editor.TextArea.SelectionBrush = EditorSelectionBrush;
         Editor.TextArea.SelectionForeground = null;
-        Editor.TextArea.TextView.CurrentLineBackground = new SolidColorBrush(Color.FromArgb(0x1E, 0x4A, 0x90, 0xE2));
-        Editor.TextArea.TextView.CurrentLineBorder = new Pen(new SolidColorBrush(Color.FromArgb(0x38, 0x4A, 0x90, 0xE2)), 1);
+        Editor.TextArea.TextView.CurrentLineBackground = EditorCurrentLineBackground;
+        Editor.TextArea.TextView.CurrentLineBorder = EditorCurrentLineBorderPen;
     }
 
     private void UpdateStatusBar()

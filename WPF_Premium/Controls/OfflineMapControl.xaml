@@ -8,11 +8,11 @@
             BorderThickness="{DynamicResource WpfPremium.SurfaceBorderThickness}"
             CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}" ClipToBounds="True">
         <Grid>
-            <Grid x:Name="MapHost" Background="{DynamicResource BackgroundBrush}" />
+            <Grid x:Name="MapHost" Background="{DynamicResource PreviewSurfaceBrush}" />
             <Border x:Name="MarineLegend" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8"
-                    Padding="8" CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}" Background="{DynamicResource CardBrush}"
+                    Padding="8" CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}" Background="{DynamicResource PopoverBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{DynamicResource WpfPremium.SurfaceBorderThickness}"
-                    Opacity="0.94" IsHitTestVisible="False">
+                    Opacity="0.96" IsHitTestVisible="False">
                 <StackPanel>
                     <TextBlock Text="Địa hình đáy biển (tham khảo)" FontSize="11" FontWeight="SemiBold"
                                Foreground="{DynamicResource ForegroundBrush}" />
@@ -44,7 +44,7 @@
                        Background="{DynamicResource CardBrush}" Visibility="Collapsed" />
             <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="8"
                     Padding="4" CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
-                    Background="{DynamicResource CardBrush}"
+                    Background="{DynamicResource ToolbarBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{DynamicResource WpfPremium.SurfaceBorderThickness}">
                 <StackPanel Orientation="Horizontal">
                     <Button Click="ZoomIn_Click" Width="28" Height="26" MinHeight="26" Padding="3"
@@ -66,16 +66,18 @@
             </Border>
             <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8"
                     Padding="6,3" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}"
-                    Background="{DynamicResource CardBrush}" Opacity="0.94">
+                    Background="{DynamicResource PopoverBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{DynamicResource WpfPremium.SurfaceBorderThickness}"
+                    Opacity="0.96">
                 <TextBlock x:Name="LocationCountText" Text="0 v&#7883; tr&#237;" FontSize="12"
                            Foreground="{DynamicResource MutedForegroundBrush}"
                            AutomationProperties.AutomationId="OfflineMapLocationCountText" />
             </Border>
             <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="8"
                     Padding="6,3" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}"
-                    Background="{DynamicResource CardBrush}"
+                    Background="{DynamicResource PopoverBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="{DynamicResource WpfPremium.SurfaceBorderThickness}"
-                    Opacity="0.94" IsHitTestVisible="False">
+                    Opacity="0.96" IsHitTestVisible="False">
                 <TextBlock x:Name="CoordinateText" Text="&#8212;" FontSize="12"
                            Foreground="{DynamicResource MutedForegroundBrush}"
                            IsHitTestVisible="False"

@@ -28,6 +28,14 @@ public sealed record DialogChoice(string Id, string Text, DialogChoiceVariant Va
 
 public static class DialogService
 {
+    private static readonly SolidColorBrush BackdropBrush = CreateFrozenBrush(Color.FromArgb(128, 0, 0, 0));
+
+    private static SolidColorBrush CreateFrozenBrush(Color color)
+    {
+        var brush = new SolidColorBrush(color);
+        brush.Freeze();
+        return brush;
+    }
     public static bool? ShowDialog(Window owner, string title, object content) =>
         ShowOverlay(owner, title, content, OverlayKind.Dialog, OverlayDirection.Right);
 
@@ -219,7 +227,7 @@ public static class DialogService
         bool closeOnBackdropClick,
         Action close)
     {
-        var root = new Grid { Background = new SolidColorBrush(Color.FromArgb(128, 0, 0, 0)) };
+        var root = new Grid { Background = BackdropBrush };
         var isEdgeOverlay = kind is OverlayKind.Drawer or OverlayKind.Sheet;
         var isSideOverlay = direction is OverlayDirection.Left or OverlayDirection.Right;
         var cornerRadius = owner.TryFindResource("WpfPremium.SurfaceCornerRadius") is CornerRadius surfaceRadius
@@ -320,6 +328,7 @@ public static class DialogService
             BorderThickness = new Thickness(0, 0, 0, 1),
             Child = heading
         };
+        headerBorder.SetResourceReference(Border.BackgroundProperty, "ToolbarBrush");
         headerBorder.SetResourceReference(Border.BorderBrushProperty, "BorderBrush");
         layout.Children.Add(headerBorder);
 
@@ -351,8 +360,7 @@ public static class DialogService
             var actions = new StackPanel
             {
                 Orientation = Orientation.Horizontal,
-                HorizontalAlignment = HorizontalAlignment.Right,
-                Margin = new Thickness(16, 0, 16, 16)
+                HorizontalAlignment = HorizontalAlignment.Right
             };
             var cancel = CreateButton(cancelText ?? "Hủy", "ButtonOutline");
             cancel.Margin = new Thickness(0, 0, 8, 0);
@@ -361,8 +369,16 @@ public static class DialogService
             confirm.Click += (_, _) => Window.GetWindow(panel)!.DialogResult = true;
             actions.Children.Add(cancel);
             actions.Children.Add(confirm);
-            Grid.SetRow(actions, 2);
-            layout.Children.Add(actions);
+            var footerBorder = new Border
+            {
+                BorderThickness = new Thickness(0, 1, 0, 0),
+                Padding = new Thickness(16, 12, 16, 12),
+                Child = actions
+            };
+            footerBorder.SetResourceReference(Border.BackgroundProperty, "MenuBarBrush");
+            footerBorder.SetResourceReference(Border.BorderBrushProperty, "BorderBrush");
+            Grid.SetRow(footerBorder, 2);
+            layout.Children.Add(footerBorder);
         }
 
         panel.Child = layout;

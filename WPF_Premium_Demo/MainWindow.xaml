@@ -16,7 +16,7 @@
         Foreground="{DynamicResource ForegroundBrush}">
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="40" />
+            <RowDefinition Height="48" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -24,8 +24,8 @@
         <Border Grid.Row="0"
                 BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="0,0,0,1"
-                Background="{DynamicResource CardBrush}">
-            <Grid Margin="12,0">
+                Background="{DynamicResource MenuBarBrush}">
+            <Grid Margin="16,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
@@ -35,7 +35,7 @@
                 <!-- App Title -->
                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                     <Button x:Name="ToggleSidebarButton"
-                            Style="{StaticResource ButtonGhost}"
+                            Style="{DynamicResource ButtonGhost}"
                             Padding="6"
                             Margin="0,0,8,0"
                             ToolTip="Thu gọn thanh bên"
@@ -43,30 +43,61 @@
                             Click="ToggleSidebar_Click">
                         <iconPacks:PackIconMaterial Kind="ChevronLeft" Width="16" Height="16" />
                     </Button>
-                    <Border Width="28" Height="28" CornerRadius="6" Background="{DynamicResource PrimaryBrush}">
+                    <Border Width="28" Height="28"
+                            CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}"
+                            Background="{DynamicResource PrimaryGradientBrush}">
                         <TextBlock Text="W" Foreground="{DynamicResource PrimaryForegroundBrush}"
                                    FontWeight="Bold" FontSize="14"
                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
                     </Border>
                     <TextBlock Text="WPF Premium" Margin="10,0,0,0"
-                               FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                               FontSize="14" FontWeight="SemiBold"
+                               Foreground="{DynamicResource ForegroundBrush}"
+                               VerticalAlignment="Center" />
                 </StackPanel>
 
                 <TextBlock x:Name="PageTitle" Grid.Column="1"
                            VerticalAlignment="Center" HorizontalAlignment="Center"
-                           FontSize="13" FontWeight="Medium"
-                           Foreground="{DynamicResource MutedForegroundBrush}"
+                           FontSize="{DynamicResource WpfPremium.Heading3FontSize}"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource ForegroundBrush}"
                            AutomationProperties.AutomationId="DemoPageTitle" />
 
                 <!-- Toolbar Actions -->
                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="Giao diện" VerticalAlignment="Center"
-                               Foreground="{DynamicResource MutedForegroundBrush}" FontSize="11"
-                               Margin="0,0,6,0" />
-                    <Button Content="Sáng" Tag="Light" Click="SetTheme_Click"
-                            Style="{StaticResource ButtonOutline}" Margin="0,0,5,0" />
-                    <Button Content="Tối" Tag="Dark" Click="SetTheme_Click"
-                            Style="{StaticResource ButtonOutline}" />
+                    <Border Background="{DynamicResource SegmentedTrackBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}"
+                            Padding="2">
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="HeaderLightThemeButton"
+                                    Tag="Light"
+                                    Click="SetTheme_Click"
+                                    Style="{DynamicResource ButtonGhost}"
+                                    MinHeight="26"
+                                    Padding="10,3"
+                                    Margin="0,0,2,0"
+                                    ToolTip="Chuyển sang giao diện sáng">
+                                <StackPanel Orientation="Horizontal">
+                                    <iconPacks:PackIconMaterial Kind="WhiteBalanceSunny" Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Sáng" FontSize="12" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="HeaderDarkThemeButton"
+                                    Tag="Dark"
+                                    Click="SetTheme_Click"
+                                    Style="{DynamicResource ButtonGhost}"
+                                    MinHeight="26"
+                                    Padding="10,3"
+                                    ToolTip="Chuyển sang giao diện tối">
+                                <StackPanel Orientation="Horizontal">
+                                    <iconPacks:PackIconMaterial Kind="WeatherNight" Width="13" Height="13" Margin="0,0,5,0" VerticalAlignment="Center" />
+                                    <TextBlock Text="Tối" FontSize="12" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
                     <premium:AppearanceSettingsControl Margin="10,0,0,0" />
                 </StackPanel>
             </Grid>
@@ -75,7 +106,7 @@
         <!-- Main Content Area -->
         <Grid Grid.Row="1">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition x:Name="SidebarColumn" Width="280" MinWidth="0" MaxWidth="400" />
+                <ColumnDefinition x:Name="SidebarColumn" Width="264" MinWidth="0" MaxWidth="400" />
                 <ColumnDefinition Width="4" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
@@ -84,44 +115,39 @@
             <Border x:Name="Sidebar" Grid.Column="0"
                     BorderBrush="{DynamicResource BorderBrush}"
                     BorderThickness="0,0,1,0"
-                    Background="{DynamicResource CardBrush}">
+                    Background="{DynamicResource SidebarBrush}">
                 <Grid>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="*" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
 
-                    <!-- Sidebar Header -->
-                    <Border Grid.Row="0" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
-                        <DockPanel Margin="12,10">
-                            <TextBlock Text="Danh mục" FontWeight="SemiBold" FontSize="12"
-                                       VerticalAlignment="Center" />
-                        </DockPanel>
-                    </Border>
-
                     <!-- Search Box -->
-                    <Border Grid.Row="1" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Margin="8,8,8,0">
-                        <premium:SearchBox x:Name="SearchBox"
-                                           Margin="8,6"
-                                           Placeholder="Tìm kiếm điều khiển..."
-                                           AutomationId="NavigationSearchBoxInput" />
-                    </Border>
+                    <premium:SearchBox x:Name="SearchBox"
+                                       Grid.Row="0"
+                                       Margin="12,12,12,8"
+                                       Placeholder="Tìm kiếm điều khiển..."
+                                       AutomationId="NavigationSearchBoxInput" />
 
                     <!-- Navigation Tree -->
-                    <TreeView x:Name="NavTree" Grid.Row="2" Margin="6,8,6,6"
-                              Style="{StaticResource TreeViewStyle}"
-                              SelectedItemChanged="NavTree_SelectedItemChanged"
-                              AutomationProperties.AutomationId="DemoNavigation"
-                              AutomationProperties.Name="Điều hướng demo">
-                        <TreeViewItem IsExpanded="True" Style="{StaticResource TreeViewItemStyle}">
-                            <TreeViewItem.Header>
-                                <StackPanel Orientation="Horizontal">
-                                    <iconPacks:PackIconMaterial Kind="PaletteOutline" Width="16" Height="16" Margin="0,0,8,0" Foreground="{DynamicResource PrimaryBrush}" />
-                                    <TextBlock Text="Cơ bản" />
-                                </StackPanel>
-                            </TreeViewItem.Header>
+                    <Grid Grid.Row="1">
+                        <TreeView x:Name="NavTree"
+                                  Margin="6,2,6,8"
+                                  BorderThickness="0"
+                                  Background="Transparent"
+                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                  Style="{StaticResource TreeViewStyle}"
+                                  SelectedItemChanged="NavTree_SelectedItemChanged"
+                                  AutomationProperties.AutomationId="DemoNavigation"
+                                  AutomationProperties.Name="Điều hướng demo">
+                            <TreeViewItem IsExpanded="True" Style="{StaticResource TreeViewItemStyle}">
+                                <TreeViewItem.Header>
+                                    <StackPanel Orientation="Horizontal">
+                                        <iconPacks:PackIconMaterial Kind="PaletteOutline" Width="16" Height="16" Margin="0,0,8,0" Foreground="{DynamicResource GroupCyanBrush}" />
+                                        <TextBlock Text="Cơ bản" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </TreeViewItem.Header>
                             <TreeViewItem x:Name="NavAppearance" Tag="Page.Appearance" Style="{StaticResource TreeViewItemStyle}">
                                 <TreeViewItem.Header>
                                     <StackPanel Orientation="Horizontal">
@@ -172,12 +198,10 @@
                             </TreeViewItem>
                         </TreeViewItem>
 
-                        <Separator Style="{StaticResource Marker}" Margin="6,4" />
-
                         <TreeViewItem IsExpanded="True" Style="{StaticResource TreeViewItemStyle}">
                             <TreeViewItem.Header>
                                 <StackPanel Orientation="Horizontal">
-                                    <iconPacks:PackIconMaterial Kind="CompassOutline" Width="16" Height="16" Margin="0,0,8,0" Foreground="{DynamicResource PrimaryBrush}" />
+                                    <iconPacks:PackIconMaterial Kind="CompassOutline" Width="16" Height="16" Margin="0,0,8,0" Foreground="{DynamicResource GroupSkyBrush}" />
                                     <TextBlock Text="Điều hướng &amp; Bố cục" FontWeight="SemiBold" />
                                 </StackPanel>
                             </TreeViewItem.Header>
@@ -250,15 +274,15 @@
                         <TreeViewItem IsExpanded="True" Style="{StaticResource TreeViewItemStyle}">
                             <TreeViewItem.Header>
                                 <StackPanel Orientation="Horizontal">
-                                    <iconPacks:PackIconMaterial Kind="FormTextbox" Width="16" Height="16" Margin="0,0,8,0" Foreground="{DynamicResource PrimaryBrush}" />
+                                    <iconPacks:PackIconMaterial Kind="FormTextbox" Width="16" Height="16" Margin="0,0,8,0" Foreground="{DynamicResource GroupVioletBrush}" />
                                     <TextBlock Text="Nhập liệu &amp; Tương tác" FontWeight="SemiBold" />
                                 </StackPanel>
                             </TreeViewItem.Header>
                             <TreeViewItem x:Name="NavExtended" Tag="Page.Extended" Style="{StaticResource TreeViewItemStyle}">
                                 <TreeViewItem.Header>
                                     <StackPanel Orientation="Horizontal">
-                                        <iconPacks:PackIconMaterial Kind="PuzzleOutline" Width="16" Height="16" Margin="0,0,8,0" Foreground="{DynamicResource SuccessBrush}" />
-                                        <TextBlock Text="Thành phần mở rộng" FontWeight="SemiBold" />
+                                        <iconPacks:PackIconMaterial Kind="PuzzleOutline" Width="16" Height="16" Margin="0,0,8,0" />
+                                        <TextBlock Text="Thành phần mở rộng" />
                                     </StackPanel>
                                 </TreeViewItem.Header>
                             </TreeViewItem>
@@ -307,7 +331,7 @@
                         <TreeViewItem IsExpanded="True" Style="{StaticResource TreeViewItemStyle}">
                             <TreeViewItem.Header>
                                 <StackPanel Orientation="Horizontal">
-                                    <iconPacks:PackIconMaterial Kind="ChartBoxOutline" Width="16" Height="16" Margin="0,0,8,0" Foreground="{DynamicResource PrimaryBrush}" />
+                                    <iconPacks:PackIconMaterial Kind="ChartBoxOutline" Width="16" Height="16" Margin="0,0,8,0" Foreground="{DynamicResource GroupEmeraldBrush}" />
                                     <TextBlock Text="Dữ liệu &amp; Trực quan" FontWeight="SemiBold" />
                                 </StackPanel>
                             </TreeViewItem.Header>
@@ -372,7 +396,7 @@
                         <TreeViewItem IsExpanded="True" Style="{StaticResource TreeViewItemStyle}">
                             <TreeViewItem.Header>
                                 <StackPanel Orientation="Horizontal">
-                                    <iconPacks:PackIconMaterial Kind="BellOutline" Width="16" Height="16" Margin="0,0,8,0" Foreground="{DynamicResource PrimaryBrush}" />
+                                    <iconPacks:PackIconMaterial Kind="BellOutline" Width="16" Height="16" Margin="0,0,8,0" Foreground="{DynamicResource GroupAmberBrush}" />
                                     <TextBlock Text="Thông báo &amp; Hộp thoại" FontWeight="SemiBold" />
                                 </StackPanel>
                             </TreeViewItem.Header>
@@ -393,15 +417,44 @@
                                 </TreeViewItem.Header>
                             </TreeViewItem>
                         </TreeViewItem>
-                    </TreeView>
+                        </TreeView>
+
+                        <TextBlock x:Name="EmptySearchMessage"
+                                   Text="Không tìm thấy điều khiển phù hợp."
+                                   Visibility="Collapsed"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Top"
+                                   Margin="16,24,16,0"
+                                   TextWrapping="Wrap"
+                                   FontSize="{DynamicResource WpfPremium.SmallFontSize}"
+                                   Foreground="{DynamicResource MutedForegroundBrush}" />
+                    </Grid>
 
                     <!-- Sidebar Footer -->
-                    <Border Grid.Row="3" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Margin="6,0,6,6">
-                        <StackPanel Orientation="Horizontal" Margin="8">
-                            <TextBlock Text="Phiên bản 1.0.0" FontSize="10"
+                    <Border Grid.Row="2"
+                            Background="{DynamicResource MenuBarBrush}"
+                            BorderBrush="{DynamicResource BorderBrush}"
+                            BorderThickness="0,1,0,0"
+                            Padding="12,8">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right"
+                                    Background="{DynamicResource GroupCyanSoftBrush}"
+                                    BorderBrush="{DynamicResource GroupCyanBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Padding="8,2"
+                                    VerticalAlignment="Center">
+                                <TextBlock Text="v1.0.0"
+                                           FontSize="10.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource GroupCyanBrush}" />
+                            </Border>
+                            <TextBlock Text="WPF Premium"
+                                       FontSize="11"
+                                       FontWeight="Medium"
                                        Foreground="{DynamicResource MutedForegroundBrush}"
                                        VerticalAlignment="Center" />
-                        </StackPanel>
+                        </DockPanel>
                     </Border>
                 </Grid>
             </Border>

@@ -1,5 +1,6 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
                     xmlns:avalonDock="clr-namespace:AvalonDock;assembly=AvalonDock"
                     xmlns:avalonDockControls="clr-namespace:AvalonDock.Controls;assembly=AvalonDock"
                     xmlns:avalonDockConverters="clr-namespace:AvalonDock.Converters;assembly=AvalonDock"
@@ -11,14 +12,26 @@
 
     <avalonDockThemes:GenericTheme x:Key="WpfPremiumDockingTheme" />
 
+    <!-- Neutral palette — neutral grays + orange accent, no navy, no gradients -->
+    <SolidColorBrush x:Key="NeutralBackgroundBrush" Color="#FFFAFAFA" po:Freeze="True" />
+    <SolidColorBrush x:Key="NeutralSidebarBrush" Color="#FFF2F2F2" po:Freeze="True" />
+    <SolidColorBrush x:Key="NeutralToolbarBrush" Color="#FFF5F5F5" po:Freeze="True" />
+    <SolidColorBrush x:Key="NeutralCardBrush" Color="#FFFFFFFF" po:Freeze="True" />
+    <SolidColorBrush x:Key="NeutralPopoverBrush" Color="#FFFFFFFF" po:Freeze="True" />
+    <SolidColorBrush x:Key="NeutralMutedBrush" Color="#FFE8E8E8" po:Freeze="True" />
+    <SolidColorBrush x:Key="NeutralSelectedBrush" Color="#FFD9D9D9" po:Freeze="True" />
+    <SolidColorBrush x:Key="NeutralBorderBrush" Color="#FFD4D4D4" po:Freeze="True" />
+    <SolidColorBrush x:Key="NeutralAccentBrush" Color="#FFEA580C" po:Freeze="True" />
+    <SolidColorBrush x:Key="NeutralAccentForegroundBrush" Color="#FFFFFFFF" po:Freeze="True" />
+
     <!-- AvalonDock creates this menu internally, so the application ContextMenu style is not inherited reliably. -->
     <Style TargetType="{x:Type avalonDockControls:DropDownButton}">
         <Style.Resources>
             <Style TargetType="{x:Type ContextMenu}">
-                <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+                <Setter Property="Background" Value="{DynamicResource NeutralPopoverBrush}" />
                 <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
-                <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="BorderBrush" Value="{DynamicResource NeutralBorderBrush}" />
+                <Setter Property="BorderThickness" Value="{DynamicResource WpfPremium.SurfaceBorderThickness}" />
                 <Setter Property="Padding" Value="4" />
                 <Setter Property="Template">
                     <Setter.Value>
@@ -26,7 +39,7 @@
                             <Border Background="{TemplateBinding Background}"
                                     BorderBrush="{TemplateBinding BorderBrush}"
                                     BorderThickness="{TemplateBinding BorderThickness}"
-                                    CornerRadius="0"
+                                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
                                     Padding="{TemplateBinding Padding}">
                                 <ItemsPresenter />
                             </Border>
@@ -40,8 +53,8 @@
     <Style x:Key="WpfPremiumDocumentPaneControl"
            TargetType="{x:Type avalonDockControls:LayoutDocumentPaneControl}"
            BasedOn="{StaticResource DocumentPaneControlStyle}">
-        <Setter Property="Background" Value="{DynamicResource CardBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource NeutralCardBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource NeutralBorderBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         <Setter Property="ItemContainerStyle">
             <Setter.Value>
@@ -51,42 +64,55 @@
                     <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
                     <Setter Property="IsEnabled" Value="{Binding IsEnabled}" />
                     <Setter Property="ToolTip" Value="{Binding ToolTip}" />
-                    <Setter Property="Padding" Value="10,6" />
-                    <Setter Property="Margin" Value="0,2,0,0" />
-                    <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+                    <Setter Property="Padding" Value="{DynamicResource WpfPremium.ControlPadding}" />
+                    <Setter Property="Margin" Value="0,2,2,0" />
+                    <Setter Property="Background" Value="{DynamicResource NeutralToolbarBrush}" />
                     <Setter Property="Foreground" Value="{DynamicResource MutedForegroundBrush}" />
-                    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource NeutralBorderBrush}" />
                     <Setter Property="Template">
                         <Setter.Value>
                             <ControlTemplate TargetType="{x:Type TabItem}">
-                                <Border Padding="{TemplateBinding Padding}"
-                                        Background="{TemplateBinding Background}"
+                                <Border Background="{TemplateBinding Background}"
                                         BorderBrush="{TemplateBinding BorderBrush}"
                                         BorderThickness="{TemplateBinding BorderThickness}"
-                                        CornerRadius="5">
-                                    <ContentPresenter
-                                        HorizontalAlignment="{Binding HorizontalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
-                                        VerticalAlignment="{Binding VerticalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
-                                        ContentSource="Header"
-                                        RecognizesAccessKey="True"
-                                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                        CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}"
+                                        SnapsToDevicePixels="True">
+                                    <Grid>
+                                        <ContentPresenter
+                                            Margin="{TemplateBinding Padding}"
+                                            HorizontalAlignment="{Binding HorizontalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+                                            VerticalAlignment="{Binding VerticalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+                                            ContentSource="Header"
+                                            RecognizesAccessKey="True"
+                                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                        <Border x:Name="ActiveUnderline"
+                                                Height="2"
+                                                VerticalAlignment="Bottom"
+                                                Margin="6,0,6,0"
+                                                CornerRadius="1"
+                                                Background="{DynamicResource NeutralAccentBrush}"
+                                                Visibility="Collapsed" />
+                                    </Grid>
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="Selector.IsSelected" Value="True">
-                                        <Setter Property="Background" Value="{DynamicResource SelectedTabBrush}" />
-                                        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+                                        <Setter Property="Background" Value="{DynamicResource NeutralSelectedBrush}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource NeutralAccentBrush}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
                                         <Setter Property="BorderBrush" Value="Transparent" />
                                         <Setter Property="BorderThickness" Value="0" />
+                                        <Setter TargetName="ActiveUnderline" Property="Visibility" Value="Visible" />
                                         <Setter Property="Panel.ZIndex" Value="1" />
-                                        <Setter Property="Margin" Value="0,0,0,-1" />
+                                        <Setter Property="Margin" Value="0,0,2,-1" />
                                     </Trigger>
                                     <MultiTrigger>
                                         <MultiTrigger.Conditions>
                                             <Condition Property="IsMouseOver" Value="True" />
                                             <Condition Property="Selector.IsSelected" Value="False" />
                                         </MultiTrigger.Conditions>
-                                        <Setter Property="Background" Value="{DynamicResource MutedBrush}" />
-                                        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+                                        <Setter Property="Background" Value="{DynamicResource NeutralMutedBrush}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource NeutralBorderBrush}" />
                                     </MultiTrigger>
                                     <Trigger Property="IsEnabled" Value="False">
                                         <Setter Property="Foreground" Value="{DynamicResource MutedForegroundBrush}" />
@@ -105,8 +131,8 @@
     <Style x:Key="WpfPremiumAnchorablePaneControl"
            TargetType="{x:Type avalonDockControls:LayoutAnchorablePaneControl}"
            BasedOn="{StaticResource AnchorablePaneControlStyle}">
-        <Setter Property="Background" Value="{DynamicResource CardBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="Background" Value="{DynamicResource NeutralSidebarBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource NeutralBorderBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
         <Setter Property="ItemContainerStyle">
             <Setter.Value>
@@ -114,31 +140,43 @@
                     <Setter Property="IsSelected" Value="{Binding IsSelected, Mode=TwoWay}" />
                     <Setter Property="IsEnabled" Value="{Binding IsEnabled}" />
                     <Setter Property="ToolTip" Value="{Binding ToolTip}" />
-                    <Setter Property="Padding" Value="10,6" />
-                    <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+                    <Setter Property="Padding" Value="{DynamicResource WpfPremium.ControlPadding}" />
+                    <Setter Property="Background" Value="{DynamicResource NeutralSidebarBrush}" />
                     <Setter Property="Foreground" Value="{DynamicResource MutedForegroundBrush}" />
-                    <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource NeutralBorderBrush}" />
                     <Setter Property="Template">
                         <Setter.Value>
                             <ControlTemplate TargetType="{x:Type TabItem}">
-                                <Border Padding="{TemplateBinding Padding}"
-                                        Background="{TemplateBinding Background}"
+                                <Border Background="{TemplateBinding Background}"
                                         BorderBrush="{TemplateBinding BorderBrush}"
                                         BorderThickness="{TemplateBinding BorderThickness}"
-                                        CornerRadius="5">
-                                    <ContentPresenter
-                                        HorizontalAlignment="{Binding HorizontalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
-                                        VerticalAlignment="{Binding VerticalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
-                                        ContentSource="Header"
-                                        RecognizesAccessKey="True"
-                                        SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                        CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}"
+                                        SnapsToDevicePixels="True">
+                                    <Grid>
+                                        <ContentPresenter
+                                            Margin="{TemplateBinding Padding}"
+                                            HorizontalAlignment="{Binding HorizontalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+                                            VerticalAlignment="{Binding VerticalContentAlignment, RelativeSource={RelativeSource AncestorType={x:Type ItemsControl}}}"
+                                            ContentSource="Header"
+                                            RecognizesAccessKey="True"
+                                            SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
+                                        <Border x:Name="ActiveUnderline"
+                                                Height="2"
+                                                VerticalAlignment="Bottom"
+                                                Margin="6,0,6,0"
+                                                CornerRadius="1"
+                                                Background="{DynamicResource NeutralAccentBrush}"
+                                                Visibility="Collapsed" />
+                                    </Grid>
                                 </Border>
                                 <ControlTemplate.Triggers>
                                     <Trigger Property="Selector.IsSelected" Value="True">
-                                        <Setter Property="Background" Value="{DynamicResource SelectedTabBrush}" />
-                                        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+                                        <Setter Property="Background" Value="{DynamicResource NeutralSelectedBrush}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource NeutralAccentBrush}" />
+                                        <Setter Property="FontWeight" Value="SemiBold" />
                                         <Setter Property="BorderBrush" Value="Transparent" />
                                         <Setter Property="BorderThickness" Value="0" />
+                                        <Setter TargetName="ActiveUnderline" Property="Visibility" Value="Visible" />
                                         <Setter Property="Panel.ZIndex" Value="1" />
                                         <Setter Property="Margin" Value="0,0,0,-1" />
                                     </Trigger>
@@ -147,8 +185,9 @@
                                             <Condition Property="IsMouseOver" Value="True" />
                                             <Condition Property="Selector.IsSelected" Value="False" />
                                         </MultiTrigger.Conditions>
-                                        <Setter Property="Background" Value="{DynamicResource MutedBrush}" />
-                                        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+                                        <Setter Property="Background" Value="{DynamicResource NeutralMutedBrush}" />
+                                        <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource NeutralBorderBrush}" />
                                     </MultiTrigger>
                                     <Trigger Property="IsEnabled" Value="False">
                                         <Setter Property="Foreground" Value="{DynamicResource MutedForegroundBrush}" />
@@ -165,10 +204,10 @@
            BasedOn="{StaticResource WpfPremiumAnchorablePaneControl}" />
 
     <Style x:Key="WpfPremiumDockingManager" TargetType="{x:Type avalonDock:DockingManager}">
-        <Setter Property="Background" Value="{DynamicResource BackgroundBrush}" />
+        <Setter Property="Background" Value="{DynamicResource NeutralBackgroundBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
-        <Setter Property="FontFamily" Value="Segoe UI" />
-        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontFamily" Value="{DynamicResource WpfPremium.FontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource WpfPremium.FontSize}" />
         <Setter Property="Theme" Value="{StaticResource WpfPremiumDockingTheme}" />
         <Setter Property="DocumentPaneControlStyle" Value="{StaticResource WpfPremiumDocumentPaneControl}" />
         <Setter Property="AnchorablePaneControlStyle" Value="{StaticResource WpfPremiumAnchorablePaneControl}" />
@@ -200,10 +239,10 @@
     <Style TargetType="{x:Type controls:PremiumDockingManager}" BasedOn="{StaticResource WpfPremiumDockingManager}" />
 
     <Style TargetType="{x:Type avalonDockControls:LayoutDocumentTabItem}">
-        <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+        <Setter Property="Background" Value="{DynamicResource NeutralToolbarBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource MutedForegroundBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="BorderBrush" Value="{DynamicResource NeutralBorderBrush}" />
+        <Setter Property="Padding" Value="{DynamicResource WpfPremium.ControlPadding}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="ContextMenu">
             <Setter.Value>
@@ -215,21 +254,21 @@
         </Setter>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{DynamicResource MutedBrush}" />
+                <Setter Property="Background" Value="{DynamicResource NeutralMutedBrush}" />
             </Trigger>
             <DataTrigger Binding="{Binding LayoutItem.IsSelected, RelativeSource={RelativeSource Self}}" Value="True">
-                <Setter Property="Background" Value="{DynamicResource SelectedTabBrush}" />
-                <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+                <Setter Property="Background" Value="{DynamicResource NeutralSelectedBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource NeutralAccentBrush}" />
                 <Setter Property="BorderBrush" Value="Transparent" />
                 <Setter Property="BorderThickness" Value="0" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
     <Style TargetType="{x:Type avalonDockControls:LayoutAnchorableTabItem}">
-        <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+        <Setter Property="Background" Value="{DynamicResource NeutralSidebarBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource MutedForegroundBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
-        <Setter Property="Padding" Value="10,6" />
+        <Setter Property="BorderBrush" Value="{DynamicResource NeutralBorderBrush}" />
+        <Setter Property="Padding" Value="{DynamicResource WpfPremium.ControlPadding}" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="ContextMenu">
             <Setter.Value>
@@ -245,30 +284,30 @@
         </Setter>
         <Style.Triggers>
             <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{DynamicResource MutedBrush}" />
+                <Setter Property="Background" Value="{DynamicResource NeutralMutedBrush}" />
             </Trigger>
             <DataTrigger Binding="{Binding LayoutItem.IsSelected, RelativeSource={RelativeSource Self}}" Value="True">
-                <Setter Property="Background" Value="{DynamicResource SelectedTabBrush}" />
-                <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
+                <Setter Property="Background" Value="{DynamicResource NeutralSelectedBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource NeutralAccentBrush}" />
                 <Setter Property="BorderBrush" Value="Transparent" />
                 <Setter Property="BorderThickness" Value="0" />
             </DataTrigger>
         </Style.Triggers>
     </Style>
     <Style TargetType="{x:Type avalonDockControls:LayoutDocumentControl}">
-        <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+        <Setter Property="Background" Value="{DynamicResource NeutralCardBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource NeutralBorderBrush}" />
     </Style>
     <Style TargetType="{x:Type avalonDockControls:LayoutAnchorableControl}">
-        <Setter Property="Background" Value="{DynamicResource CardBrush}" />
+        <Setter Property="Background" Value="{DynamicResource NeutralSidebarBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource NeutralBorderBrush}" />
     </Style>
     <Style TargetType="{x:Type avalonDockControls:AnchorablePaneTitle}">
-        <Setter Property="Background" Value="{DynamicResource MutedBrush}" />
+        <Setter Property="Background" Value="{DynamicResource NeutralToolbarBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource NeutralBorderBrush}" />
         <Setter Property="ContextMenu">
             <Setter.Value>
                 <ContextMenu Style="{DynamicResource DropdownMenu}"

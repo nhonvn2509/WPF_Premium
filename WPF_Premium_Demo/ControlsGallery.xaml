@@ -5,12 +5,13 @@
              xmlns:avalonDock="clr-namespace:AvalonDock;assembly=AvalonDock"
              xmlns:avalonDockLayout="clr-namespace:AvalonDock.Layout;assembly=AvalonDock"
              xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks">
-    <StackPanel x:Name="GalleryRoot" Margin="20,16,20,20">
-        <Border x:Name="TreeViewSection" Padding="10" Margin="0,0,0,16" CornerRadius="6"
+    <StackPanel x:Name="GalleryRoot" MaxWidth="1120" Margin="32,24,32,32">
+        <Border x:Name="TreeViewSection" Padding="20" Margin="0,0,0,16"
+                CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
                 Background="{DynamicResource CardBrush}"
                 BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
             <StackPanel>
-                <TextBlock Text="Cây điều hướng" FontWeight="SemiBold" Margin="0,0,0,10" />
+                <TextBlock Text="Cây điều hướng" FontSize="{DynamicResource WpfPremium.Heading3FontSize}" FontWeight="SemiBold" Margin="0,0,0,14" />
                 <TreeView Style="{StaticResource TreeViewStyle}" MinHeight="300" MaxHeight="360">
                     <TreeViewItem IsExpanded="True" Style="{StaticResource TreeViewItemStyle}">
                         <TreeViewItem.Header>
@@ -81,12 +82,13 @@
             </StackPanel>
         </Border>
 
-        <Border x:Name="ToolbarSection" Padding="10" Margin="0,0,0,16" CornerRadius="6"
+        <Border x:Name="ToolbarSection" Padding="20" Margin="0,0,0,16"
+                CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
                 AutomationProperties.AutomationId="ToolbarDemoSection"
                 Background="{DynamicResource CardBrush}"
                 BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
             <StackPanel>
-                <TextBlock Text="Thanh công cụ kiểu dải băng" FontWeight="SemiBold" Margin="0,0,0,10" />
+                <TextBlock Text="Thanh công cụ kiểu dải băng" FontSize="{DynamicResource WpfPremium.Heading3FontSize}" FontWeight="SemiBold" Margin="0,0,0,14" />
                 <controls:Toolbar Style="{StaticResource Toolbar}" Margin="0,0,0,6"
                                   MinHeight="56"
                                   AutomationProperties.Name="Thanh công cụ chỉnh sửa tài liệu">
@@ -94,6 +96,7 @@
                         <Button Style="{StaticResource ToolbarButton}" ToolTip="Sao chép định dạng">
                             <StackPanel Width="48" VerticalAlignment="Center">
                                 <iconPacks:PackIconMaterial Kind="FormatPaint"
+                                                            Foreground="{DynamicResource GroupCyanBrush}"
                                                             HorizontalAlignment="Center" />
                                 <TextBlock Text="Sao chép định dạng" TextAlignment="Center"
                                            TextWrapping="Wrap" FontSize="10" Margin="0,3,0,0" />
@@ -102,6 +105,7 @@
                         <Button Style="{StaticResource ToolbarButton}" ToolTip="Dán">
                             <StackPanel Width="48" VerticalAlignment="Center">
                                 <iconPacks:PackIconMaterial Kind="ContentPaste"
+                                                            Foreground="{DynamicResource GroupCyanBrush}"
                                                             HorizontalAlignment="Center" />
                                 <TextBlock Text="Dán" TextAlignment="Center" FontSize="10" Margin="0,3,0,0" />
                             </StackPanel>
@@ -118,19 +122,19 @@
                                                   SearchEnabled="False" Placeholder="Cỡ chữ"
                                                   Style="{StaticResource Combobox}" Margin="4,0" />
                         <Button Style="{StaticResource ToolbarIconButton}" ToolTip="Tăng cỡ chữ">
-                            <iconPacks:PackIconMaterial Kind="FormatSize" />
+                            <iconPacks:PackIconMaterial Kind="FormatSize" Foreground="{DynamicResource GroupVioletBrush}" />
                         </Button>
                         <Button Style="{StaticResource ToolbarIconButton}" ToolTip="Xóa định dạng">
-                            <iconPacks:PackIconMaterial Kind="FormatClear" />
+                            <iconPacks:PackIconMaterial Kind="FormatClear" Foreground="{DynamicResource GroupRoseBrush}" />
                         </Button>
                         <Button Style="{StaticResource ToolbarIconButton}" ToolTip="In đậm">
-                            <iconPacks:PackIconMaterial Kind="FormatBold" />
+                            <iconPacks:PackIconMaterial Kind="FormatBold" Foreground="{DynamicResource GroupSkyBrush}" />
                         </Button>
                         <Button Style="{StaticResource ToolbarIconButton}" ToolTip="In nghiêng">
-                            <iconPacks:PackIconMaterial Kind="FormatItalic" />
+                            <iconPacks:PackIconMaterial Kind="FormatItalic" Foreground="{DynamicResource GroupSkyBrush}" />
                         </Button>
                         <Button Style="{StaticResource ToolbarIconButton}" ToolTip="Gạch chân">
-                            <iconPacks:PackIconMaterial Kind="FormatUnderline" />
+                            <iconPacks:PackIconMaterial Kind="FormatUnderline" Foreground="{DynamicResource GroupSkyBrush}" />
                         </Button>
                     </StackPanel>
                 </controls:Toolbar>
@@ -138,22 +142,22 @@
                                   AutomationProperties.Name="Căn chỉnh và kiểu chữ">
                     <StackPanel Style="{StaticResource ToolbarGroup}">
                         <Button Style="{StaticResource ToolbarIconButton}" ToolTip="Danh sách dấu đầu dòng">
-                            <iconPacks:PackIconMaterial Kind="FormatListBulleted" />
+                            <iconPacks:PackIconMaterial Kind="FormatListBulleted" Foreground="{DynamicResource GroupEmeraldBrush}" />
                         </Button>
                         <Button Style="{StaticResource ToolbarIconButton}" ToolTip="Danh sách đánh số">
-                            <iconPacks:PackIconMaterial Kind="FormatListNumbered" />
+                            <iconPacks:PackIconMaterial Kind="FormatListNumbered" Foreground="{DynamicResource GroupEmeraldBrush}" />
                         </Button>
                         <Button Style="{StaticResource ToolbarIconButton}" ToolTip="Căn trái">
-                            <iconPacks:PackIconMaterial Kind="FormatAlignLeft" />
+                            <iconPacks:PackIconMaterial Kind="FormatAlignLeft" Foreground="{DynamicResource GroupSkyBrush}" />
                         </Button>
                         <Button Style="{StaticResource ToolbarIconButton}" ToolTip="Căn giữa">
-                            <iconPacks:PackIconMaterial Kind="FormatAlignCenter" />
+                            <iconPacks:PackIconMaterial Kind="FormatAlignCenter" Foreground="{DynamicResource GroupSkyBrush}" />
                         </Button>
                         <Button Style="{StaticResource ToolbarIconButton}" ToolTip="Căn phải">
-                            <iconPacks:PackIconMaterial Kind="FormatAlignRight" />
+                            <iconPacks:PackIconMaterial Kind="FormatAlignRight" Foreground="{DynamicResource GroupSkyBrush}" />
                         </Button>
                         <Button Style="{StaticResource ToolbarIconButton}" ToolTip="Căn đều">
-                            <iconPacks:PackIconMaterial Kind="FormatAlignJustify" />
+                            <iconPacks:PackIconMaterial Kind="FormatAlignJustify" Foreground="{DynamicResource GroupSkyBrush}" />
                         </Button>
                     </StackPanel>
                 </controls:Toolbar>
@@ -174,19 +178,19 @@
                     <StackPanel Style="{StaticResource ToolbarGroup}">
                         <Button Style="{StaticResource ToolbarButton}" ToolTip="Tìm và thay thế">
                             <StackPanel Width="54" VerticalAlignment="Center">
-                                <iconPacks:PackIconMaterial Kind="Magnify" HorizontalAlignment="Center" />
+                                <iconPacks:PackIconMaterial Kind="Magnify" Foreground="{DynamicResource GroupCyanBrush}" HorizontalAlignment="Center" />
                                 <TextBlock Text="Tìm" TextAlignment="Center" FontSize="10" Margin="0,3,0,0" />
                             </StackPanel>
                         </Button>
                         <Button Style="{StaticResource ToolbarButton}" ToolTip="Chính tả và ngữ pháp">
                             <StackPanel Width="58" VerticalAlignment="Center">
-                                <iconPacks:PackIconMaterial Kind="Spellcheck" HorizontalAlignment="Center" />
+                                <iconPacks:PackIconMaterial Kind="Spellcheck" Foreground="{DynamicResource GroupAmberBrush}" HorizontalAlignment="Center" />
                                 <TextBlock Text="Chính tả" TextAlignment="Center" FontSize="10" Margin="0,3,0,0" />
                             </StackPanel>
                         </Button>
                         <Button Style="{StaticResource ToolbarButton}" ToolTip="Dịch">
                             <StackPanel Width="54" VerticalAlignment="Center">
-                                <iconPacks:PackIconMaterial Kind="Translate" HorizontalAlignment="Center" />
+                                <iconPacks:PackIconMaterial Kind="Translate" Foreground="{DynamicResource GroupRoseBrush}" HorizontalAlignment="Center" />
                                 <TextBlock Text="Dịch" TextAlignment="Center" FontSize="10" Margin="0,3,0,0" />
                             </StackPanel>
                         </Button>
@@ -205,7 +209,7 @@
                     </controls:SplitButton>
                 </controls:Toolbar>
                 <Border Background="{DynamicResource MutedBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                        BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,12,0,0" MinHeight="180">
+                        BorderThickness="1" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="16" Margin="0,12,0,0" MinHeight="180">
                     <StackPanel>
                         <TextBlock Text="Bản xem trước tài liệu" FontWeight="SemiBold" FontSize="16" />
                         <TextBlock Text="Báo cáo dự án · Cập nhật lần cuối hôm nay"
@@ -218,10 +222,12 @@
         </Border>
 
         <WrapPanel>
-            <Border x:Name="AccordionSection" Width="430" Padding="12" Margin="0,0,12,12" CornerRadius="6"
+            <Border x:Name="AccordionSection" Width="430" Padding="20" Margin="0,0,0,16"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="Ngăn xếp / Có thể thu gọn" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <TextBlock Text="Ngăn xếp / Có thể thu gọn" FontSize="{DynamicResource WpfPremium.Heading3FontSize}" FontWeight="SemiBold" Margin="0,0,0,14" />
                     <Expander Header="WPF Premium là gì?" Style="{StaticResource Accordion}" IsExpanded="True">
                         <TextBlock Text="Các điều khiển linh hoạt được tạo kiểu bằng mẫu WPF tích hợp."
                                    TextWrapping="Wrap" Margin="12,4,12,12" />
@@ -238,7 +244,7 @@
                         <TextBlock Text="Đặt nội dung hướng dẫn, cấu hình hoặc phần trợ giúp vào bên trong mỗi mục."
                                    TextWrapping="Wrap" Margin="12,4,12,12" />
                     </Expander>
-                    <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="12" Margin="0,12,0,0">
+                    <Border Background="{DynamicResource MutedBrush}" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="12" Margin="0,12,0,0">
                         <StackPanel>
                             <TextBlock Text="Mẹo triển khai" FontWeight="SemiBold" />
                             <TextBlock Text="Giữ tiêu đề ngắn, nhóm nội dung liên quan và chỉ mở sẵn mục quan trọng nhất."
@@ -249,10 +255,12 @@
                 </StackPanel>
             </Border>
 
-            <Border x:Name="AlertSection" Width="430" Padding="12" Margin="0,0,12,12" CornerRadius="6"
+            <Border x:Name="AlertSection" Width="430" Padding="20" Margin="0,0,0,16"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="Cảnh báo / Trống / Mục" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <TextBlock Text="Cảnh báo / Trống / Mục" FontSize="{DynamicResource WpfPremium.Heading3FontSize}" FontWeight="SemiBold" Margin="0,0,0,14" />
                     <ContentControl Style="{StaticResource Alert}" Margin="0,0,0,8">
                         <StackPanel>
                             <TextBlock Text="Lưu ý!" FontWeight="SemiBold" />
@@ -284,10 +292,12 @@
                 </StackPanel>
             </Border>
 
-            <Border x:Name="FormSection" Width="430" Padding="12" Margin="0,0,12,12" CornerRadius="6"
+            <Border x:Name="FormSection" Width="430" Padding="20" Margin="0,0,0,16"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="Tệp đính kèm / Xác thực biểu mẫu / Ô nhập / Vùng văn bản" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <TextBlock Text="Tệp đính kèm / Xác thực biểu mẫu / Ô nhập / Vùng văn bản" FontSize="{DynamicResource WpfPremium.Heading3FontSize}" FontWeight="SemiBold" Margin="0,0,0,14" />
                     <controls:AttachmentControl Style="{StaticResource Attachment}" />
                     <controls:Field x:Name="ProjectNameField" Label="Tên dự án"
                                     IsRequired="True" Style="{StaticResource Field}">
@@ -351,11 +361,13 @@
                 </StackPanel>
             </Border>
 
-            <Border x:Name="CalendarSection" Width="880" Padding="12" Margin="0,0,12,12" CornerRadius="6"
+            <Border x:Name="CalendarSection" Width="880" Padding="20" Margin="0,0,0,16"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
                 <StackPanel>
                     <TextBlock Text="Lịch / Ngày giờ / Khoảng ngày giờ"
-                               FontWeight="SemiBold" Margin="0,0,0,12" />
+                               FontSize="{DynamicResource WpfPremium.Heading3FontSize}" FontWeight="SemiBold" Margin="0,0,0,14" />
                     <WrapPanel>
                         <controls:CalendarControl Width="300" Style="{StaticResource Calendar}" />
                         <StackPanel Margin="16,0,0,0">
@@ -369,7 +381,7 @@
                     <controls:DateTimeRangeCalendar x:Name="DateTimeRangePicker"
                                                     Style="{StaticResource DateTimeRangeCalendar}" />
                     <Border Background="{DynamicResource MutedBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                            BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,16,0,0">
+                            BorderThickness="1" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="16" Margin="0,16,0,0">
                         <StackPanel>
                             <TextBlock Text="Lịch làm việc hôm nay" FontWeight="SemiBold" FontSize="16" />
                             <TextBlock Text="09:00  ·  Họp nhóm thiết kế" Margin="0,12,0,0" />
@@ -380,10 +392,12 @@
                 </StackPanel>
             </Border>
 
-            <Border x:Name="SelectorsSection" Width="430" Padding="12" Margin="0,0,12,12" CornerRadius="6"
+            <Border x:Name="SelectorsSection" Width="430" Padding="20" Margin="0,0,0,16"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="Hộp chọn / Lệnh / Nhóm nút chọn" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <TextBlock Text="Hộp chọn / Lệnh / Nhóm nút chọn" FontSize="{DynamicResource WpfPremium.Heading3FontSize}" FontWeight="SemiBold" Margin="0,0,0,14" />
                     <controls:Field x:Name="FrameworkField" Label="Nền tảng"
                                     IsRequired="True" Style="{StaticResource Field}">
                         <controls:ComboBoxControl x:Name="FrameworkPicker" Placeholder="Chọn nền tảng"
@@ -412,10 +426,12 @@
                 </StackPanel>
             </Border>
 
-            <Border x:Name="MenusSection" Width="430" Padding="12" Margin="0,0,12,12" CornerRadius="6"
+            <Border x:Name="MenusSection" Width="430" Padding="20" Margin="0,0,0,16"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="Trình đơn ngữ cảnh / Trình đơn thả xuống / Thanh trình đơn" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <TextBlock Text="Trình đơn ngữ cảnh / Trình đơn thả xuống / Thanh trình đơn" FontSize="{DynamicResource WpfPremium.Heading3FontSize}" FontWeight="SemiBold" Margin="0,0,0,14" />
                     <Button Content="Mở trình đơn thả xuống" Style="{StaticResource ButtonOutline}"
                             HorizontalAlignment="Left" Click="OpenDropdown_Click">
                         <Button.ContextMenu>
@@ -454,7 +470,7 @@
                             <MenuItem Header="_Toàn màn hình" />
                         </MenuItem>
                     </Menu>
-                    <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="14" Margin="0,16,0,0">
+                    <Border Background="{DynamicResource MutedBrush}" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="14" Margin="0,16,0,0">
                         <StackPanel>
                             <TextBlock Text="Quy ước trình đơn" FontWeight="SemiBold" />
                             <TextBlock Text="Dùng trình đơn thả xuống cho hành động chính, trình đơn ngữ cảnh cho thao tác trên mục và thanh trình đơn cho lệnh cấp ứng dụng."
@@ -465,10 +481,12 @@
                 </StackPanel>
             </Border>
 
-            <Border x:Name="ButtonsSection" Width="430" Padding="12" Margin="0,0,12,12" CornerRadius="6"
+            <Border x:Name="ButtonsSection" Width="430" Padding="20" Margin="0,0,0,16"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="Nút / Nhóm nút / Công tắc / Nhóm công tắc" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <TextBlock Text="Nút / Nhóm nút / Công tắc / Nhóm công tắc" FontSize="{DynamicResource WpfPremium.Heading3FontSize}" FontWeight="SemiBold" Margin="0,0,0,14" />
                     <WrapPanel Margin="0,0,0,12">
                         <Button Margin="0,0,6,6">
                             <StackPanel Orientation="Horizontal">
@@ -500,9 +518,10 @@
                                 <TextBlock Text="Nguy hiểm" VerticalAlignment="Center" />
                             </StackPanel>
                         </Button>
-                        <Button Style="{StaticResource ButtonLink}" Margin="0,0,6,6" ToolTip="Liên kết">
+                        <Button Style="{DynamicResource ButtonLink}" Margin="0,0,6,6" ToolTip="Liên kết">
                             <iconPacks:PackIconMaterial Kind="OpenInNew" Width="14" Height="14" />
                         </Button>
+                        <Button Style="{DynamicResource ButtonGradientViolet}" Content="Dịch AI" Margin="0,0,6,6" />
                         <Button Margin="0,0,6,6" ToolTip="Thông báo">
                             <Grid>
                                 <iconPacks:PackIconMaterial Kind="BellOutline" Width="14" Height="14" />
@@ -511,6 +530,13 @@
                                                   Margin="0,-4,-6,0" Padding="4,0" MinWidth="14" MinHeight="14" />
                             </Grid>
                         </Button>
+                    </WrapPanel>
+                    <WrapPanel Margin="0,0,0,12">
+                        <Button Content="Truy vấn" Style="{DynamicResource ButtonCyan}" Margin="0,0,6,6" />
+                        <Button Content="Thời gian" Style="{DynamicResource ButtonViolet}" Margin="0,0,6,6" />
+                        <Button Content="Tệp tin" Style="{DynamicResource ButtonEmerald}" Margin="0,0,6,6" />
+                        <Button Content="Phân tích" Style="{DynamicResource ButtonAmber}" Margin="0,0,6,6" />
+                        <Button Content="Ngoại tuyến" Style="{DynamicResource ButtonRose}" Margin="0,0,6,6" />
                     </WrapPanel>
                     <StackPanel Style="{StaticResource ButtonGroup}" Margin="0,0,0,12">
                         <Button Content="Trái" Style="{StaticResource ButtonOutline}" />
@@ -565,10 +591,12 @@
                 </StackPanel>
             </Border>
 
-            <Border x:Name="PaginationSection" Width="430" Padding="12" Margin="0,0,12,12" CornerRadius="6"
+            <Border x:Name="PaginationSection" Width="430" Padding="20" Margin="0,0,0,16"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="Phân trang / Cửa sổ bật lên / Tiến trình / Thanh trượt" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <TextBlock Text="Phân trang / Cửa sổ bật lên / Tiến trình / Thanh trượt" FontSize="{DynamicResource WpfPremium.Heading3FontSize}" FontWeight="SemiBold" Margin="0,0,0,14" />
                     <controls:Pagination PageCount="12" CurrentPage="5"
                                          Style="{StaticResource Pagination}" Margin="0,0,0,12" />
                     <ToggleButton x:Name="PopoverTarget" Content="Mở cửa sổ bật lên" Style="{StaticResource Toggle}"
@@ -576,7 +604,7 @@
                     <Popup Style="{StaticResource Popover}" PlacementTarget="{Binding ElementName=PopoverTarget}"
                            IsOpen="{Binding IsChecked, ElementName=PopoverTarget, Mode=TwoWay}">
                         <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}"
-                                BorderThickness="1" CornerRadius="6" Padding="12">
+                                BorderThickness="1" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="12">
                             <TextBlock Text="Nội dung cửa sổ bật lên" />
                         </Border>
                     </Popup>
@@ -597,16 +625,79 @@
                 </StackPanel>
             </Border>
 
-            <Border x:Name="TableSection" Width="430" Padding="12" Margin="0,0,12,12" CornerRadius="6"
+            <Border x:Name="TableSection" Width="430" Padding="20" Margin="0,0,0,16"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="Bảng / Chú giải / Khung chờ" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <TextBlock Text="Bảng / Chú giải / Khung chờ" FontSize="{DynamicResource WpfPremium.Heading3FontSize}" FontWeight="SemiBold" Margin="0,0,0,14" />
                     <controls:Table x:Name="Table" Style="{StaticResource Table}" Height="330" Margin="0,0,0,4"
                                     AutomationProperties.AutomationId="ServerDataTable"
-                                    PageSize="3">
+                                    PageSize="5">
                         <controls:Table.Columns>
+                            <DataGridTemplateColumn Header="ID" SortMemberPath="Id" Width="90">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Id}"
+                                                   FontFamily="{DynamicResource WpfPremium.MonoFontFamily}"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{DynamicResource GroupCyanBrush}"
+                                                   VerticalAlignment="Center" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Thời gian" SortMemberPath="Timestamp" Width="110">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Timestamp}"
+                                                   FontFamily="{DynamicResource WpfPremium.MonoFontFamily}"
+                                                   Foreground="{DynamicResource GroupVioletBrush}"
+                                                   VerticalAlignment="Center" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="IP Nguồn" SortMemberPath="SourceIp" Width="140">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource GroupEmeraldSoftBrush}"
+                                                BorderBrush="{DynamicResource GroupEmeraldBorderBrush}"
+                                                BorderThickness="1" CornerRadius="10"
+                                                Padding="8,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding SourceIp}"
+                                                       FontFamily="{DynamicResource WpfPremium.MonoFontFamily}"
+                                                       FontSize="11.5" FontWeight="Medium"
+                                                       Foreground="{DynamicResource GroupEmeraldBrush}" />
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="IP Đích" SortMemberPath="DestIp" Width="140">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{DynamicResource GroupAmberSoftBrush}"
+                                                BorderBrush="{DynamicResource GroupAmberBorderBrush}"
+                                                BorderThickness="1" CornerRadius="10"
+                                                Padding="8,2" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding DestIp}"
+                                                       FontFamily="{DynamicResource WpfPremium.MonoFontFamily}"
+                                                       FontSize="11.5" FontWeight="Medium"
+                                                       Foreground="{DynamicResource GroupAmberBrush}" />
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="Thời lượng" SortMemberPath="Duration" Width="95">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Duration}"
+                                                   FontFamily="{DynamicResource WpfPremium.MonoFontFamily}"
+                                                   Foreground="{DynamicResource GroupSkyBrush}"
+                                                   VerticalAlignment="Center" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
                             <DataGridTextColumn Header="Tên" Binding="{Binding Name}" SortMemberPath="Name" Width="*" />
-                            <DataGridTextColumn Header="Trạng thái" Binding="{Binding Status}" SortMemberPath="Status" Width="*" />
+                            <DataGridTextColumn Header="Trạng thái" Binding="{Binding Status}" SortMemberPath="Status" Width="120" />
                         </controls:Table.Columns>
                     </controls:Table>
                     <TextBlock x:Name="ServerTableSummary"
@@ -621,10 +712,12 @@
                 </StackPanel>
             </Border>
 
-            <Border x:Name="DataTableSection" Padding="12" Margin="0,0,0,12" CornerRadius="6"
+            <Border x:Name="DataTableSection" Padding="20" Margin="0,0,0,16"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="DataTable / ADO.NET SQL" FontWeight="SemiBold" Margin="0,0,0,8" />
+                    <TextBlock Text="DataTable / ADO.NET SQL" FontSize="{DynamicResource WpfPremium.Heading3FontSize}" FontWeight="SemiBold" Margin="0,0,0,8" />
                     <TextBlock Text="Tìm kiếm và phân trang chạy trên cơ sở dữ liệu; nhấp tiêu đề cột để sắp xếp."
                                Foreground="{DynamicResource MutedForegroundBrush}" Margin="0,0,0,12" />
                     <controls:DataTableControl x:Name="ProductsDataTable" PageSize="6"
@@ -645,10 +738,12 @@
                 </StackPanel>
             </Border>
 
-            <Border x:Name="DataInsightsSection" Padding="12" Margin="0,0,0,12" CornerRadius="6"
+            <Border x:Name="DataInsightsSection" Padding="20" Margin="0,0,0,16"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="StatCard / Đánh giá" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <TextBlock Text="StatCard / Đánh giá" FontSize="{DynamicResource WpfPremium.Heading3FontSize}" FontWeight="SemiBold" Margin="0,0,0,14" />
                     <UniformGrid Columns="3" Margin="0,0,0,16">
                         <controls:StatCard Title="Doanh thu tháng" Value="128,4 triệu"
                                            Description="So với tháng trước" Trend="+12,8%"
@@ -660,7 +755,7 @@
                                            Description="Mục tiêu tháng: 95%" Trend="-1,1%"
                                            IsPositiveTrend="False" />
                     </UniformGrid>
-                    <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="16">
+                    <Border Background="{DynamicResource MutedBrush}" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="16">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -685,11 +780,13 @@
                 </StackPanel>
             </Border>
 
-            <Border x:Name="BadgeSection" Width="430" Padding="12" Margin="0,0,12,12" CornerRadius="6"
+            <Border x:Name="BadgeSection" Width="430" Padding="20" Margin="0,0,0,16"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="Badge / Nhãn trạng thái" FontWeight="SemiBold" Margin="0,0,0,12" />
-                    <WrapPanel>
+                    <TextBlock Text="Badge / Nhãn trạng thái" FontSize="{DynamicResource WpfPremium.Heading3FontSize}" FontWeight="SemiBold" Margin="0,0,0,14" />
+                    <WrapPanel Margin="0,0,0,8">
                         <controls:Badge Content="Mới" Margin="0,0,8,8" />
                         <controls:Badge Content="Bản nháp" Variant="Secondary" Margin="0,0,8,8" />
                         <controls:Badge Content="Hoàn tất" Variant="Success" Margin="0,0,8,8" />
@@ -697,8 +794,15 @@
                         <controls:Badge Content="Thất bại" Variant="Destructive" Margin="0,0,8,8" />
                         <controls:Badge Content="Tùy chọn" Variant="Outline" Margin="0,0,8,8" />
                     </WrapPanel>
+                    <WrapPanel>
+                        <controls:Badge Content="Truy vấn" Style="{DynamicResource BadgeCyan}" Margin="0,0,8,8" />
+                        <controls:Badge Content="Thời gian" Style="{DynamicResource BadgeViolet}" Margin="0,0,8,8" />
+                        <controls:Badge Content="Tệp tin" Style="{DynamicResource BadgeEmerald}" Margin="0,0,8,8" />
+                        <controls:Badge Content="Phân tích" Style="{DynamicResource BadgeAmber}" Margin="0,0,8,8" />
+                        <controls:Badge Content="Ngoại tuyến" Style="{DynamicResource BadgeRose}" Margin="0,0,8,8" />
+                    </WrapPanel>
                     <UniformGrid Columns="3" Margin="0,8,0,0">
-                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="12" Margin="0,0,8,8">
+                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="12" Margin="0,0,8,8">
                             <StackPanel>
                                 <TextBlock Text="Phát hành" FontWeight="SemiBold" />
                                 <controls:Badge Content="Đã xuất bản" Variant="Success" Margin="0,8,0,4"
@@ -706,7 +810,7 @@
                                 <TextBlock Text="Phiên bản 2.4.0" Foreground="{DynamicResource MutedForegroundBrush}" />
                             </StackPanel>
                         </Border>
-                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="12" Margin="0,0,8,8">
+                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="12" Margin="0,0,8,8">
                             <StackPanel>
                                 <TextBlock Text="Tác vụ" FontWeight="SemiBold" />
                                 <controls:Badge Content="Đang xử lý" Variant="Warning" Margin="0,8,0,4"
@@ -714,7 +818,7 @@
                                 <TextBlock Text="Đồng bộ dữ liệu" Foreground="{DynamicResource MutedForegroundBrush}" />
                             </StackPanel>
                         </Border>
-                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="12" Margin="0,0,0,8">
+                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="12" Margin="0,0,0,8">
                             <StackPanel>
                                 <TextBlock Text="Kiểm tra" FontWeight="SemiBold" />
                                 <controls:Badge Content="Cần xem lại" Variant="Destructive" Margin="0,8,0,4"
@@ -726,10 +830,12 @@
                 </StackPanel>
             </Border>
 
-            <Border x:Name="DividerSection" Width="430" Padding="12" Margin="0,0,12,12" CornerRadius="6"
+            <Border x:Name="DividerSection" Width="430" Padding="20" Margin="0,0,0,16"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="Divider / Đường phân cách" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <TextBlock Text="Divider / Đường phân cách" FontSize="{DynamicResource WpfPremium.Heading3FontSize}" FontWeight="SemiBold" Margin="0,0,0,14" />
                     <TextBlock Text="Thông tin tài khoản" />
                     <controls:Divider />
                     <TextBlock Text="Cài đặt thông báo" />
@@ -759,10 +865,12 @@
                 </StackPanel>
             </Border>
 
-            <Border x:Name="StepBarSection" Width="880" Padding="12" Margin="0,0,12,12" CornerRadius="6"
+            <Border x:Name="StepBarSection" Width="880" Padding="20" Margin="0,0,0,16"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="StepBar / Tiến trình nhiều bước" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <TextBlock Text="StepBar / Tiến trình nhiều bước" FontSize="{DynamicResource WpfPremium.Heading3FontSize}" FontWeight="SemiBold" Margin="0,0,0,14" />
                     <controls:StepBar CurrentStep="1">
                         <controls:StepBarItem Content="Thông tin" />
                         <controls:StepBarItem Content="Cấu hình" />
@@ -770,7 +878,7 @@
                         <controls:StepBarItem Content="Hoàn tất" />
                     </controls:StepBar>
                     <UniformGrid Columns="3" Margin="0,24,0,0">
-                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="14" Margin="0,0,10,0">
+                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="14" Margin="0,0,10,0">
                             <StackPanel>
                                 <TextBlock Text="01 · Thông tin" FontWeight="SemiBold" />
                                 <TextBlock Text="Nhập tên dự án và mô tả ngắn."
@@ -778,7 +886,7 @@
                                            Margin="0,6,0,0" />
                             </StackPanel>
                         </Border>
-                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="14" Margin="0,0,10,0">
+                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="14" Margin="0,0,10,0">
                             <StackPanel>
                                 <TextBlock Text="02 · Cấu hình" FontWeight="SemiBold" />
                                 <TextBlock Text="Chọn nền tảng và tùy chỉnh các thiết lập."
@@ -786,7 +894,7 @@
                                            Margin="0,6,0,0" />
                             </StackPanel>
                         </Border>
-                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="14">
+                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="14">
                             <StackPanel>
                                 <TextBlock Text="03 · Xác nhận" FontWeight="SemiBold" />
                                 <TextBlock Text="Kiểm tra thông tin trước khi hoàn tất."
@@ -804,46 +912,48 @@
                 </StackPanel>
             </Border>
 
-            <Border x:Name="WaterfallPanelSection" Width="880" Padding="12" Margin="0,0,12,12" CornerRadius="6"
+            <Border x:Name="WaterfallPanelSection" Width="880" Padding="20" Margin="0,0,0,16"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="Waterfall Panel / Bố cục dạng thác" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <TextBlock Text="Waterfall Panel / Bố cục dạng thác" FontSize="{DynamicResource WpfPremium.Heading3FontSize}" FontWeight="SemiBold" Margin="0,0,0,14" />
                     <controls:WaterfallPanel ColumnCount="3" HorizontalSpacing="12" VerticalSpacing="12">
-                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="14" MinHeight="110">
+                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="14" MinHeight="110">
                             <StackPanel>
                                 <TextBlock Text="Tổng quan dự án" FontWeight="SemiBold" />
                                 <TextBlock Text="Thẻ ngắn. Các mục được dồn vào cột đang thấp nhất."
                                            TextWrapping="Wrap" Margin="0,8,0,0" />
                             </StackPanel>
                         </Border>
-                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="14" MinHeight="190">
+                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="14" MinHeight="190">
                             <StackPanel>
                                 <TextBlock Text="Bản phát hành 2.4" FontWeight="SemiBold" />
                                 <TextBlock Text="Thẻ cao hơn với nội dung dài hơn để minh họa cách bố cục tự cân bằng theo chiều cao của từng cột. Dùng thẻ này để trình bày mô tả, trạng thái và các hành động liên quan."
                                            TextWrapping="Wrap" Margin="0,8,0,0" />
                             </StackPanel>
                         </Border>
-                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="14" MinHeight="140">
+                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="14" MinHeight="140">
                             <StackPanel>
                                 <TextBlock Text="Hoạt động gần đây" FontWeight="SemiBold" />
                                 <TextBlock Text="Thẻ vừa, hiển thị thêm một dòng mô tả và thông tin phụ."
                                            TextWrapping="Wrap" Margin="0,8,0,0" />
                             </StackPanel>
                         </Border>
-                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="14" MinHeight="160">
+                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="14" MinHeight="160">
                             <StackPanel>
                                 <TextBlock Text="Tự động cân bằng" FontWeight="SemiBold" />
                                 <TextBlock Text="Mục tiếp theo sẽ được đặt bên dưới cột hiện đang có tổng chiều cao nhỏ nhất."
                                            TextWrapping="Wrap" Margin="0,8,0,0" />
                             </StackPanel>
                         </Border>
-                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="14" MinHeight="110">
+                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="14" MinHeight="110">
                             <StackPanel>
                                 <TextBlock Text="Ghi chú" FontWeight="SemiBold" />
                                 <TextBlock Text="Một thẻ ngắn nữa." TextWrapping="Wrap" Margin="0,8,0,0" />
                             </StackPanel>
                         </Border>
-                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="14" MinHeight="180">
+                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="14" MinHeight="180">
                             <StackPanel>
                                 <TextBlock Text="Tài liệu tham khảo" FontWeight="SemiBold" />
                                 <TextBlock Text="Thẻ cuối với phần nội dung dài hơn để tạo bố cục không đồng đều và minh họa cách các cột thích ứng với nội dung."
@@ -854,10 +964,12 @@
                 </StackPanel>
             </Border>
 
-            <Border x:Name="ChartsSection" Width="880" Padding="12" Margin="0,0,12,12" CornerRadius="6"
+            <Border x:Name="ChartsSection" Width="880" Padding="20" Margin="0,0,0,16"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="Biểu đồ" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <TextBlock Text="Biểu đồ" FontSize="{DynamicResource WpfPremium.Heading3FontSize}" FontWeight="SemiBold" Margin="0,0,0,14" />
                     <WrapPanel>
                         <controls:ChartControl x:Name="LineChart" Kind="Line"
                                                Title="Doanh thu theo tháng"
@@ -887,10 +999,12 @@
                 </StackPanel>
             </Border>
 
-            <Border x:Name="TraceSection" Width="430" Padding="12" Margin="0,0,12,12" CornerRadius="6"
+            <Border x:Name="TraceSection" Width="430" Padding="20" Margin="0,0,0,16"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="Dòng sự kiện / Kiểu chữ / Phím tắt / Nhãn" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <TextBlock Text="Dòng sự kiện / Kiểu chữ / Phím tắt / Nhãn" FontSize="{DynamicResource WpfPremium.Heading3FontSize}" FontWeight="SemiBold" Margin="0,0,0,14" />
                     <ItemsControl Style="{StaticResource Trace}">
                         <controls:TraceEntry Kind="Thought"
                                              Title="Khám phá tài liệu và ví dụ"
@@ -928,12 +1042,14 @@
                 </StackPanel>
             </Border>
 
-            <Border x:Name="OverlaysSection" Width="880" Padding="12" Margin="0,0,12,12" CornerRadius="6"
+            <Border x:Name="OverlaysSection" Width="880" Padding="20" Margin="0,0,0,16"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
                 <StackPanel>
-                    <TextBlock Text="Hộp thoại / Hộp cảnh báo / Ngăn trượt / Bảng trượt / Thông báo" FontWeight="SemiBold" Margin="0,0,0,12" />
+                    <TextBlock Text="Hộp thoại / Hộp cảnh báo / Ngăn trượt / Bảng trượt / Thông báo" FontSize="{DynamicResource WpfPremium.Heading3FontSize}" FontWeight="SemiBold" Margin="0,0,0,14" />
                     <UniformGrid Columns="3">
-                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="12" Margin="0,0,10,0">
+                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="12" Margin="0,0,10,0">
                             <StackPanel>
                                 <TextBlock Text="Hộp thoại" FontWeight="SemiBold" Margin="0,0,0,8" />
                                 <TextBlock Text="Tác vụ cần xác nhận rõ ràng."
@@ -945,7 +1061,7 @@
                                         Style="{StaticResource ButtonOutline}" HorizontalAlignment="Left" />
                             </StackPanel>
                         </Border>
-                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="12" Margin="0,0,10,0">
+                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="12" Margin="0,0,10,0">
                             <StackPanel>
                                 <TextBlock Text="Ngăn trượt" FontWeight="SemiBold" Margin="0,0,0,8" />
                                 <TextBlock Text="Chọn hướng mở để phù hợp bố cục."
@@ -959,7 +1075,7 @@
                                 </WrapPanel>
                             </StackPanel>
                         </Border>
-                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="6" Padding="12">
+                        <Border Background="{DynamicResource MutedBrush}" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Padding="12">
                             <StackPanel>
                                 <TextBlock Text="Bảng trượt &amp; thông báo" FontWeight="SemiBold" Margin="0,0,0,8" />
                                 <TextBlock Text="Hiển thị nội dung phụ hoặc thông tin phản hồi nhanh."
@@ -978,11 +1094,14 @@
                 </StackPanel>
             </Border>
 
-            <Border x:Name="DockingSection" Width="880" Padding="12" Margin="0,0,12,12" CornerRadius="6"
+            <Border x:Name="DockingSection" Width="880" Padding="20" Margin="0,0,0,16"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Background="{DynamicResource CardBrush}"
                     BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
                 <StackPanel>
-                    <DockPanel Margin="0,0,0,12">
+                    <DockPanel Margin="0,0,0,14">
                         <TextBlock Text="{DynamicResource AvalonDock.Title}"
+                                   FontSize="{DynamicResource WpfPremium.Heading3FontSize}"
                                    FontWeight="SemiBold"
                                    VerticalAlignment="Center" />
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -1023,12 +1142,13 @@
                 </StackPanel>
             </Border>
         </WrapPanel>
-        <Border x:Name="OfflineMapSection" Padding="10" Margin="0,0,0,16" CornerRadius="6"
+        <Border x:Name="OfflineMapSection" Padding="20" Margin="0,0,0,16"
+                CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
                 Background="{DynamicResource CardBrush}"
                 BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
             <StackPanel>
-                <DockPanel Margin="0,0,0,8">
-                    <TextBlock Text="Bản đồ ngoại tuyến" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <DockPanel Margin="0,0,0,10">
+                    <TextBlock Text="Bản đồ ngoại tuyến" FontSize="{DynamicResource WpfPremium.Heading3FontSize}" FontWeight="SemiBold" VerticalAlignment="Center" />
                 </DockPanel>
                 <TextBlock Text="Phóng to để xem thêm đường bờ và tên đảo, rạn, bãi cạn. Dữ liệu chỉ mang tính tham khảo, không dùng để điều hướng; ứng dụng chỉ cần truyền tọa độ WGS84 để đánh dấu vị trí."
                            Foreground="{DynamicResource MutedForegroundBrush}" Margin="0,0,0,8" />

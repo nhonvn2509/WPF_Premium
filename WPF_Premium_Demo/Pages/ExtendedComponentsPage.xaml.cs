@@ -122,6 +122,11 @@ public partial class ExtendedComponentsPage : UserControl
 
     private void SkeletonToggle_Changed(object sender, RoutedEventArgs e)
     {
+        if (SkeletonAvatar is null || SkeletonLine1 is null || SkeletonLine2 is null || SkeletonCard is null)
+        {
+            return;
+        }
+
         var active = SkeletonActiveToggle.IsChecked == true;
         SkeletonAvatar.IsActive = active;
         SkeletonLine1.IsActive = active;

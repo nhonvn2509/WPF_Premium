@@ -3,35 +3,80 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="clr-namespace:WPF_Premium.Controls;assembly=WPF_Premium.Core"
              Background="{DynamicResource BackgroundBrush}">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="24" MaxWidth="980">
-            <TextBlock Text="Thành phần mở rộng" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}" />
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="32,24,32,32" MaxWidth="1120">
+            <TextBlock Text="Thành phần mở rộng"
+                       FontSize="{DynamicResource WpfPremium.Heading1FontSize}"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource ForegroundBrush}" />
             <TextBlock Text="Bộ điều khiển tương tác mới: BannerAlert, Breadcrumb, SegmentedControl, NumericUpDown, TagInput, Skeleton, TimelineControl và Toast xếp chồng."
-                       Foreground="{DynamicResource MutedForegroundBrush}" Margin="0,4,0,20" TextWrapping="Wrap" />
+                       FontSize="{DynamicResource WpfPremium.FontSize}"
+                       Foreground="{DynamicResource MutedForegroundBrush}"
+                       Margin="0,6,0,24" TextWrapping="Wrap" MaxWidth="760" HorizontalAlignment="Left" />
 
             <!-- Accent Color Customization -->
-            <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="18" Margin="0,0,0,16">
+            <Border Background="{DynamicResource CardBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Padding="24" Margin="0,0,0,20">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
-                        <TextBlock Text="Tùy biến màu nhấn (ThemeManager.SetAccentColor)" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}" />
-                        <TextBlock Text="Thử đổi màu chủ đạo toàn ứng dụng với độ tương phản tự động." FontSize="12" Foreground="{DynamicResource MutedForegroundBrush}" Margin="0,2,0,0" />
+                        <TextBlock Text="Tùy biến màu nhấn (ThemeManager.SetAccentColor)"
+                                   FontSize="{DynamicResource WpfPremium.Heading3FontSize}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ForegroundBrush}" />
+                        <TextBlock Text="Thử đổi màu chủ đạo toàn ứng dụng với độ tương phản tự động."
+                                   FontSize="{DynamicResource WpfPremium.SmallFontSize}"
+                                   Foreground="{DynamicResource MutedForegroundBrush}"
+                                   Margin="0,4,0,0" />
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Center">
                         <Button Content="Mặc định" Style="{StaticResource ButtonOutline}" Margin="0,0,8,0" Click="AccentReset_Click" />
-                        <Button Content="Xanh dương" Style="{StaticResource ButtonSecondary}" Margin="0,0,8,0" Tag="#2563EB" Click="AccentPreset_Click" />
-                        <Button Content="Xanh lá" Style="{StaticResource ButtonSecondary}" Margin="0,0,8,0" Tag="#16A34A" Click="AccentPreset_Click" />
-                        <Button Content="Tím" Style="{StaticResource ButtonSecondary}" Margin="0,0,8,0" Tag="#7C3AED" Click="AccentPreset_Click" />
-                        <Button Content="Cam" Style="{StaticResource ButtonSecondary}" Tag="#EA580C" Click="AccentPreset_Click" />
-                    </StackPanel>
+                        <Button Style="{StaticResource ButtonSecondary}" Margin="0,0,8,0" Tag="#2563EB" Click="AccentPreset_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="10" Height="10" Fill="#2563EB" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Xanh dương" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource ButtonSecondary}" Margin="0,0,8,0" Tag="#16A34A" Click="AccentPreset_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="10" Height="10" Fill="#16A34A" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Xanh lá" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource ButtonSecondary}" Margin="0,0,8,0" Tag="#7C3AED" Click="AccentPreset_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="10" Height="10" Fill="#7C3AED" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Tím" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource ButtonSecondary}" Tag="#EA580C" Click="AccentPreset_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse Width="10" Height="10" Fill="#EA580C" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                <TextBlock Text="Cam" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </WrapPanel>
                 </DockPanel>
             </Border>
 
             <!-- BannerAlert -->
-            <Border Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="18" Margin="0,0,0,16">
+            <Border Background="{DynamicResource CardBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                    Padding="24" Margin="0,0,0,20">
                 <StackPanel>
-                    <DockPanel Margin="0,0,0,12">
-                        <TextBlock Text="BannerAlert (Tất cả biến thể)" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center" />
-                        <Button x:Name="ResetBannersButton" Content="Hiện lại tất cả" Style="{StaticResource ButtonOutline}" DockPanel.Dock="Right" Click="ResetBanners_Click" />
+                    <DockPanel Margin="0,0,0,14">
+                        <Button x:Name="ResetBannersButton" Content="Hiện lại tất cả" Style="{StaticResource ButtonOutline}"
+                                DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                Click="ResetBanners_Click" />
+                        <TextBlock Text="BannerAlert (Tất cả biến thể)"
+                                   FontSize="{DynamicResource WpfPremium.Heading3FontSize}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ForegroundBrush}"
+                                   VerticalAlignment="Center" />
                     </DockPanel>
                     <controls:BannerAlert x:Name="InfoBanner"
                                           Kind="Info"
@@ -52,7 +97,7 @@
                                           Margin="0,0,0,10" />
                     <controls:BannerAlert x:Name="DestructiveBanner"
                                           Kind="Destructive"
-                                          CornerRadius="12"
+                                          CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
                                           IconKind="AlertOctagonOutline"
                                           Title="Lỗi kết nối máy chủ"
                                           Message="Không thể kết nối tới điểm cuối đồng bộ. Vui lòng kiểm tra cấu hình mạng." />
@@ -60,76 +105,130 @@
             </Border>
 
             <!-- Breadcrumb & SegmentedControl -->
-            <Grid Margin="0,0,0,16">
+            <Grid Margin="0,0,0,20">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="20" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <Border Grid.Column="0" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="18">
+                <Border Grid.Column="0"
+                        Background="{DynamicResource CardBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                        Padding="24">
                     <StackPanel>
-                        <TextBlock Text="Breadcrumb" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,10" />
+                        <TextBlock Text="Breadcrumb"
+                                   FontSize="{DynamicResource WpfPremium.Heading3FontSize}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ForegroundBrush}"
+                                   Margin="0,0,0,12" />
                         <controls:Breadcrumb x:Name="DemoBreadcrumb" ItemClicked="DemoBreadcrumb_ItemClicked" />
                         <TextBlock x:Name="BreadcrumbStatusText" Text="Nhấn vào mục trước đó để điều hướng."
-                                   FontSize="12" Foreground="{DynamicResource MutedForegroundBrush}" Margin="0,10,0,0" />
+                                   FontSize="{DynamicResource WpfPremium.SmallFontSize}"
+                                   Foreground="{DynamicResource MutedForegroundBrush}"
+                                   Margin="0,12,0,0" />
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Column="2" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="18">
+                <Border Grid.Column="2"
+                        Background="{DynamicResource CardBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                        Padding="24">
                     <StackPanel>
-                        <TextBlock Text="SegmentedControl" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,10" />
+                        <TextBlock Text="SegmentedControl"
+                                   FontSize="{DynamicResource WpfPremium.Heading3FontSize}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ForegroundBrush}"
+                                   Margin="0,0,0,12" />
                         <controls:SegmentedControl x:Name="DemoSegmented" SelectionChanged="DemoSegmented_SelectionChanged" />
-                        <TextBlock x:Name="SegmentedStatusText" FontSize="12" Foreground="{DynamicResource MutedForegroundBrush}" Margin="0,10,0,0" />
+                        <TextBlock x:Name="SegmentedStatusText"
+                                   FontSize="{DynamicResource WpfPremium.SmallFontSize}"
+                                   Foreground="{DynamicResource MutedForegroundBrush}"
+                                   Margin="0,12,0,0" />
                     </StackPanel>
                 </Border>
             </Grid>
 
             <!-- NumericUpDown & TagInput -->
-            <Grid Margin="0,0,0,16">
+            <Grid Margin="0,0,0,20">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="20" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <Border Grid.Column="0" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="18">
+                <Border Grid.Column="0"
+                        Background="{DynamicResource CardBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                        Padding="24">
                     <StackPanel>
-                        <TextBlock Text="NumericUpDown (Số nguyên, thập phân, chỉ đọc)" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,10" />
+                        <TextBlock Text="NumericUpDown (Số nguyên, thập phân, chỉ đọc)"
+                                   FontSize="{DynamicResource WpfPremium.Heading3FontSize}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ForegroundBrush}"
+                                   Margin="0,0,0,12" />
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,10">
                             <controls:NumericUpDown x:Name="DemoNumeric" Width="140" Minimum="0" Maximum="100" Step="5" Value="25" ValueChanged="DemoNumeric_ValueChanged" />
                             <TextBlock x:Name="NumericStatusText" Text="Giá trị: 25" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="{DynamicResource MutedForegroundBrush}" />
                         </StackPanel>
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <controls:NumericUpDown Width="140" Minimum="0" Maximum="10" Step="0.25" StringFormat="0.00" Value="2.5" CornerRadius="10" Margin="0,0,10,0" />
+                            <controls:NumericUpDown Width="140" Minimum="0" Maximum="10" Step="0.25" StringFormat="0.00" Value="2.5" CornerRadius="{DynamicResource WpfPremium.ControlCornerRadius}" Margin="0,0,10,0" />
                             <controls:NumericUpDown Width="110" Minimum="0" Maximum="100" Value="40" ShowButtons="False" IsReadOnly="True" />
                         </StackPanel>
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Column="2" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="18">
+                <Border Grid.Column="2"
+                        Background="{DynamicResource CardBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                        Padding="24">
                     <StackPanel>
-                        <TextBlock Text="TagInput (nhấn Enter hoặc dấu phẩy)" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}" Margin="0,0,0,10" />
+                        <TextBlock Text="TagInput (nhấn Enter hoặc dấu phẩy)"
+                                   FontSize="{DynamicResource WpfPremium.Heading3FontSize}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ForegroundBrush}"
+                                   Margin="0,0,0,12" />
                         <controls:TagInput x:Name="DemoTagInput" TagsChanged="DemoTagInput_TagsChanged" />
-                        <TextBlock x:Name="TagStatusText" FontSize="12" Foreground="{DynamicResource MutedForegroundBrush}" Margin="0,8,0,0" />
+                        <TextBlock x:Name="TagStatusText"
+                                   FontSize="{DynamicResource WpfPremium.SmallFontSize}"
+                                   Foreground="{DynamicResource MutedForegroundBrush}"
+                                   Margin="0,10,0,0" />
                     </StackPanel>
                 </Border>
             </Grid>
 
             <!-- Skeleton & TimelineControl -->
-            <Grid Margin="0,0,0,16">
+            <Grid Margin="0,0,0,20">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="20" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
 
-                <Border Grid.Column="0" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="18">
+                <Border Grid.Column="0"
+                        Background="{DynamicResource CardBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                        Padding="24">
                     <StackPanel>
-                        <DockPanel Margin="0,0,0,12">
-                            <TextBlock Text="Skeleton Loading" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center" />
-                            <ToggleButton x:Name="SkeletonActiveToggle" Content="Hoạt động" Style="{StaticResource Switch}" IsChecked="True" DockPanel.Dock="Right"
+                        <DockPanel Margin="0,0,0,14">
+                            <ToggleButton x:Name="SkeletonActiveToggle" Content="Hoạt động" Style="{StaticResource Switch}" IsChecked="True"
+                                          DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center"
                                           Checked="SkeletonToggle_Changed" Unchecked="SkeletonToggle_Changed" />
+                            <TextBlock Text="Skeleton Loading"
+                                       FontSize="{DynamicResource WpfPremium.Heading3FontSize}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource ForegroundBrush}"
+                                       VerticalAlignment="Center" />
                         </DockPanel>
                         <Grid Margin="0,0,0,12">
                             <Grid.ColumnDefinitions>
@@ -146,11 +245,22 @@
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Column="2" Background="{DynamicResource CardBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="18">
+                <Border Grid.Column="2"
+                        Background="{DynamicResource CardBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}"
+                        Padding="24">
                     <StackPanel>
-                        <DockPanel Margin="0,0,0,12">
-                            <TextBlock Text="TimelineControl &amp; Stacked Toast" FontSize="15" FontWeight="SemiBold" Foreground="{DynamicResource ForegroundBrush}" VerticalAlignment="Center" />
-                            <Button Content="Thử 3 Toast" Style="{StaticResource ButtonSecondary}" DockPanel.Dock="Right" Click="ShowStackedToasts_Click" />
+                        <DockPanel Margin="0,0,0,14">
+                            <Button Content="Thử 3 Toast" Style="{StaticResource ButtonSecondary}"
+                                    DockPanel.Dock="Right" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                    Click="ShowStackedToasts_Click" />
+                            <TextBlock Text="TimelineControl &amp; Stacked Toast"
+                                       FontSize="{DynamicResource WpfPremium.Heading3FontSize}"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource ForegroundBrush}"
+                                       VerticalAlignment="Center" />
                         </DockPanel>
                         <controls:TimelineControl x:Name="DemoTimeline" />
                     </StackPanel>

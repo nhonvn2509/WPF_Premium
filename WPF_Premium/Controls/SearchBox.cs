@@ -104,19 +104,18 @@ public sealed class SearchBox : UserControl
         _inputBorder = new Border
         {
             Child = layout,
-            BorderThickness = new Thickness(1),
-            CornerRadius = new CornerRadius(6),
             Padding = new Thickness(4, 1, 4, 1)
         };
-        _inputBorder.SetResourceReference(Border.BackgroundProperty, "InputBrush");
-        _inputBorder.SetResourceReference(Border.BorderBrushProperty, "BorderBrush");
-        _inputBorder.SetResourceReference(Border.BorderThicknessProperty, "WpfPremium.ControlBorderThickness");
-        _inputBorder.SetResourceReference(Border.CornerRadiusProperty, "WpfPremium.ControlCornerRadius");
+        ControlHelpers.ApplyControlBorderTokens(_inputBorder);
         _inputBorder.IsKeyboardFocusWithinChanged += (_, _) =>
         {
+            var focused = _inputBorder.IsKeyboardFocusWithin;
             _inputBorder.SetResourceReference(
                 Border.BorderBrushProperty,
-                _inputBorder.IsKeyboardFocusWithin ? "FocusBrush" : "BorderBrush");
+                focused ? "FocusBrush" : "InputBorderBrush");
+            searchIcon.SetResourceReference(
+                Control.ForegroundProperty,
+                focused ? "GroupCyanBrush" : "MutedForegroundBrush");
         };
 
         Content = _inputBorder;

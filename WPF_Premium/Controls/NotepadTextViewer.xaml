@@ -14,7 +14,7 @@
 
         <!-- Thanh công cụ Notepad++ gọn & 100% Tiếng Việt -->
         <Border Grid.Row="0"
-                Background="{DynamicResource CardBrush}"
+                Background="{DynamicResource ToolbarBrush}"
                 BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="0,0,0,1"
                 Padding="6,4">
@@ -51,38 +51,38 @@
                             </TextBlock.Style>
                         </TextBlock>
                     </Grid>
-                    <Button Style="{StaticResource ButtonOutline}"
+                    <Button Style="{DynamicResource ButtonOutline}"
                             Height="25" MinHeight="25" Width="26" Padding="2" Margin="4,0,2,0"
                             ToolTip="Tìm trước (Shift+F3)"
                             AutomationProperties.Name="Tìm trước"
                             Click="FindPrevButton_Click">
-                        <iconPacks:PackIconMaterial Kind="ArrowUp" Width="12" Height="12" />
+                        <iconPacks:PackIconMaterial Kind="ArrowUp" Width="12" Height="12" Foreground="{DynamicResource GroupCyanBrush}" />
                     </Button>
                     <Button x:Name="FindNextButton"
                             AutomationProperties.AutomationId="PreviewFindNextButton"
-                            Style="{StaticResource ButtonOutline}"
+                            Style="{DynamicResource ButtonOutline}"
                             Height="25" MinHeight="25" Width="26" Padding="2" Margin="0,0,4,0"
                             ToolTip="Tìm tiếp (F3)"
                             AutomationProperties.Name="Tìm tiếp"
                             Click="FindNextButton_Click">
-                        <iconPacks:PackIconMaterial Kind="ArrowDown" Width="12" Height="12" />
+                        <iconPacks:PackIconMaterial Kind="ArrowDown" Width="12" Height="12" Foreground="{DynamicResource GroupCyanBrush}" />
                     </Button>
                     <ToggleButton x:Name="MatchCaseButton"
-                                  Style="{StaticResource Toggle}"
+                                  Style="{DynamicResource Toggle}"
                                   Height="25" Padding="6,2" Margin="0,0,3,0"
                                   ToolTip="Phân biệt chữ hoa/thường"
                                   Click="SearchOption_Changed">
                         <TextBlock Text="Aa" FontSize="11.5" FontWeight="SemiBold" />
                     </ToggleButton>
                     <ToggleButton x:Name="WholeWordButton"
-                                  Style="{StaticResource Toggle}"
+                                  Style="{DynamicResource Toggle}"
                                   Height="25" Padding="6,2" Margin="0,0,3,0"
                                   ToolTip="Khớp toàn bộ từ"
                                   Click="SearchOption_Changed">
                         <TextBlock Text="\b" FontSize="11.5" FontFamily="Consolas" />
                     </ToggleButton>
                     <ToggleButton x:Name="RegexButton"
-                                  Style="{StaticResource Toggle}"
+                                  Style="{DynamicResource Toggle}"
                                   Height="25" Padding="6,2" Margin="0,0,6,0"
                                   ToolTip="Biểu thức chính quy (Regex)"
                                   Click="SearchOption_Changed">
@@ -91,7 +91,7 @@
 
                     <ToggleButton x:Name="WordWrapButton"
                                   AutomationProperties.AutomationId="PreviewWordWrapToggle"
-                                  Style="{StaticResource Toggle}"
+                                  Style="{DynamicResource Toggle}"
                                   Height="25" Width="26" Padding="2"
                                   Margin="0,0,3,0"
                                   IsChecked="True"
@@ -102,7 +102,7 @@
                     </ToggleButton>
 
                     <ToggleButton x:Name="ShowSymbolsButton"
-                                  Style="{StaticResource Toggle}"
+                                  Style="{DynamicResource Toggle}"
                                   Height="25" Width="26" Padding="2"
                                   Margin="0,0,3,0"
                                   ToolTip="Hiển thị ký tự ẩn / khoảng trắng (¶)"
@@ -112,23 +112,23 @@
                     </ToggleButton>
 
                     <ToggleButton x:Name="GoToLineToggleButton"
-                                  Style="{StaticResource Toggle}"
+                                  Style="{DynamicResource Toggle}"
                                   Height="25" Width="26" Padding="2"
                                   Margin="0,0,4,0"
                                   ToolTip="Đi tới dòng (Ctrl+G)"
                                   AutomationProperties.Name="Đi tới dòng"
                                   Click="GoToLineButton_Click">
-                        <iconPacks:PackIconMaterial Kind="FormatListNumbered" Width="13" Height="13" />
+                        <iconPacks:PackIconMaterial Kind="FormatListNumbered" Width="13" Height="13" Foreground="{DynamicResource GroupVioletBrush}" />
                     </ToggleButton>
 
-                    <Button Style="{StaticResource ButtonOutline}"
+                    <Button Style="{DynamicResource ButtonOutline}"
                             Height="25" MinHeight="25" Width="25" Padding="2" Margin="0,0,2,0"
                             ToolTip="Thu nhỏ (Ctrl + Lăn chuột)"
                             AutomationProperties.Name="Thu nhỏ"
                             Click="ZoomOutButton_Click">
                         <iconPacks:PackIconMaterial Kind="Minus" Width="12" Height="12" />
                     </Button>
-                    <Button Style="{StaticResource ButtonOutline}"
+                    <Button Style="{DynamicResource ButtonOutline}"
                             Height="25" MinHeight="25" Width="25" Padding="2" Margin="0,0,4,0"
                             ToolTip="Phóng to (Ctrl + Lăn chuột)"
                             AutomationProperties.Name="Phóng to"
@@ -137,7 +137,7 @@
                     </Button>
                     <Button x:Name="CopyButton"
                             AutomationProperties.AutomationId="PreviewCopyButton"
-                            Style="{StaticResource ButtonOutline}"
+                            Style="{DynamicResource ButtonOutline}"
                             Height="25" MinHeight="25" Width="26" Padding="2"
                             Margin="0,0,3,0"
                             ToolTip="Sao chép vùng chọn hoặc toàn bộ"
@@ -148,13 +148,13 @@
 
                     <Button x:Name="EncodingMenuButton"
                             AutomationProperties.AutomationId="PreviewEncodingMenuButton"
-                            Style="{StaticResource ButtonOutline}"
+                            Style="{DynamicResource ButtonOutline}"
                             Height="25" MinHeight="25" Padding="5,2"
                             ToolTip="Biên mã / Chuyển đổi bảng mã"
                             AutomationProperties.Name="Biên mã"
                             Click="EncodingMenuButton_Click">
                         <StackPanel Orientation="Horizontal">
-                            <iconPacks:PackIconMaterial Kind="Translate" Width="12" Height="12" VerticalAlignment="Center" />
+                            <iconPacks:PackIconMaterial Kind="Translate" Width="12" Height="12" VerticalAlignment="Center" Foreground="{DynamicResource GroupRoseBrush}" />
                             <iconPacks:PackIconMaterial Kind="ChevronDown" Width="10" Height="10" VerticalAlignment="Center" Margin="2,0,0,0" />
                         </StackPanel>
                     </Button>
@@ -171,7 +171,7 @@
         <!-- Thanh Đi tới dòng (Ctrl+G) -->
         <Border x:Name="GoToLinePanel"
                 Grid.Row="1"
-                Background="{DynamicResource CardBrush}"
+                Background="{DynamicResource ToolbarBrush}"
                 BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="0,0,0,1"
                 Padding="6,4"
@@ -182,7 +182,7 @@
                          Width="80" Height="24" MinHeight="24" Padding="4,2"
                          VerticalContentAlignment="Center"
                          KeyDown="GoToLineBox_KeyDown" />
-                <Button Style="{StaticResource ButtonOutline}"
+                <Button Style="{DynamicResource ButtonOutline}"
                         Height="24" MinHeight="24" Padding="10,2" Margin="6,0,0,0"
                         Content="Chuyển tới"
                         Click="GoToLineConfirm_Click" />
@@ -195,19 +195,19 @@
                                IsReadOnly="True"
                                ShowLineNumbers="True"
                                WordWrap="True"
-                               FontFamily="Consolas"
+                               FontFamily="{DynamicResource WpfPremium.MonoFontFamily}"
                                FontSize="13"
                                Padding="4,2"
                                HorizontalScrollBarVisibility="Auto"
                                VerticalScrollBarVisibility="Auto"
-                               Background="{DynamicResource BackgroundBrush}"
+                               Background="{DynamicResource PreviewSurfaceBrush}"
                                Foreground="{DynamicResource ForegroundBrush}"
-                               LineNumbersForeground="#FF808080"
+                               LineNumbersForeground="{DynamicResource MutedForegroundBrush}"
                                PreviewMouseWheel="Editor_PreviewMouseWheel" />
 
         <!-- Thanh trạng thái tiếng Việt kiểu Notepad++ -->
         <Border Grid.Row="3"
-                Background="{DynamicResource CardBrush}"
+                Background="{DynamicResource MenuBarBrush}"
                 BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="0,1,0,0"
                 Padding="8,3">
@@ -260,11 +260,8 @@
                     Padding="14"
                     Background="{DynamicResource PopoverBrush}"
                     BorderBrush="{DynamicResource BorderBrush}"
-                    BorderThickness="1"
-                    CornerRadius="8">
-                <Border.Effect>
-                    <DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.22" />
-                </Border.Effect>
+                    BorderThickness="{DynamicResource WpfPremium.SurfaceBorderThickness}"
+                    CornerRadius="{DynamicResource WpfPremium.SurfaceCornerRadius}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />

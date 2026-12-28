@@ -525,8 +525,12 @@ public partial class ChartControl : UserControl
         return new SKColor(color.R, color.G, color.B, color.A);
     }
 
-    private static SolidColorBrush CreateWpfBrush(SKColor color) =>
-        new(Color.FromArgb(color.Alpha, color.Red, color.Green, color.Blue));
+    private static SolidColorBrush CreateWpfBrush(SKColor color)
+    {
+        var brush = new SolidColorBrush(Color.FromArgb(color.Alpha, color.Red, color.Green, color.Blue));
+        brush.Freeze();
+        return brush;
+    }
 
     private static object? FindResource(ResourceDictionary dictionary, object key)
     {

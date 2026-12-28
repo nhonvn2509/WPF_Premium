@@ -4,11 +4,11 @@
              xmlns:controls="clr-namespace:WPF_Premium.Controls"
              xmlns:iconPacks="http://metro.mahapps.com/winfx/xaml/iconpacks"
              MinWidth="160"
-             Height="28">
+             MinHeight="{DynamicResource WpfPremium.ControlMinHeight}">
     <Grid>
         <ToggleButton x:Name="DropDownToggle"
                       IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource AncestorType={x:Type controls:ComboBoxControl}}, Mode=TwoWay}"
-                      Style="{StaticResource ComboBoxToggle}">
+                      Style="{DynamicResource ComboBoxToggle}">
             <Grid>
                 <TextBlock Text="{Binding DisplayText, RelativeSource={RelativeSource AncestorType={x:Type controls:ComboBoxControl}}}"
                            TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="9,0,28,0">
@@ -51,7 +51,7 @@
                              DockPanel.Dock="Top"
                              Margin="2,2,2,6"
                              Padding="6,3"
-                             MinHeight="28"
+                             MinHeight="{DynamicResource WpfPremium.ControlMinHeight}"
                              Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                              Visibility="{Binding SearchEnabled, Converter={StaticResource WpfPremiumBooleanToVisibilityConverter}}"
                              ToolTip="Nhập để lọc các lựa chọn" />

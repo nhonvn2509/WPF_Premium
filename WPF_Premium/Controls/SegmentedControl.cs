@@ -75,7 +75,7 @@ public sealed class SegmentedControl : UserControl
             Child = _panel,
             HorizontalAlignment = HorizontalAlignment.Left
         };
-        ControlHelpers.ApplyControlBorderTokens(_container, WpfPremiumResourceKeys.MutedBrush);
+        ControlHelpers.ApplyControlBorderTokens(_container, "SegmentedTrackBrush");
         Content = _container;
     }
 
@@ -142,7 +142,10 @@ public sealed class SegmentedControl : UserControl
             control._container.SetResourceReference(Border.CornerRadiusProperty, WpfPremiumResourceKeys.ControlCornerRadius);
         }
 
-        control.RebuildSegments();
+        if (e.Property != CornerRadiusProperty)
+        {
+            control.RebuildSegments();
+        }
     }
 
     private static void OnSelectedItemChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -275,11 +278,15 @@ public sealed class SegmentedControl : UserControl
                 button.FontWeight = isSelected ? FontWeights.SemiBold : FontWeights.Normal;
                 if (isSelected)
                 {
-                    button.SetResourceReference(BackgroundProperty, "CardBrush");
+                    button.SetResourceReference(BackgroundProperty, WpfPremiumResourceKeys.SelectedTabBrush);
+                    button.SetResourceReference(BorderBrushProperty, WpfPremiumResourceKeys.PrimaryBrush);
+                    button.SetResourceReference(ForegroundProperty, WpfPremiumResourceKeys.PrimaryBrush);
                 }
                 else
                 {
                     button.ClearValue(BackgroundProperty);
+                    button.ClearValue(BorderBrushProperty);
+                    button.SetResourceReference(ForegroundProperty, WpfPremiumResourceKeys.MutedForegroundBrush);
                 }
             }
         }

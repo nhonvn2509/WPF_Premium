@@ -11,7 +11,7 @@
 
         <!-- Thanh công cụ tài liệu PDF / Office -->
         <Border Grid.Row="0"
-                Background="{DynamicResource CardBrush}"
+                Background="{DynamicResource ToolbarBrush}"
                 BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="0,0,0,1"
                 Padding="6,4">
@@ -25,22 +25,22 @@
 
                 <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <ToggleButton x:Name="ThumbnailsToggle"
-                                  Style="{StaticResource Toggle}"
+                                  Style="{DynamicResource Toggle}"
                                   Height="27"
                                   Padding="8,2"
                                   Margin="0,0,6,0"
                                   ToolTip="Bật/tắt thanh thu nhỏ các trang"
                                   Click="ThumbnailsToggle_Click">
                         <StackPanel Orientation="Horizontal">
-                            <iconPacks:PackIconMaterial Kind="ViewAgendaOutline" Width="13" Height="13" VerticalAlignment="Center" Margin="0,0,5,0" />
+                            <iconPacks:PackIconMaterial Kind="ViewAgendaOutline" Width="13" Height="13" VerticalAlignment="Center" Margin="0,0,5,0" Foreground="{DynamicResource GroupSkyBrush}" />
                             <TextBlock Text="Trang thu nhỏ" VerticalAlignment="Center" />
                         </StackPanel>
                     </ToggleButton>
 
-                    <Button x:Name="FirstPageButton" Click="FirstPage_Click" Style="{StaticResource ButtonOutline}" Width="27" Height="27" MinHeight="27" Padding="3" Margin="0,0,2,0" ToolTip="Trang đầu">
+                    <Button x:Name="FirstPageButton" Click="FirstPage_Click" Style="{DynamicResource ButtonOutline}" Width="27" Height="27" MinHeight="27" Padding="3" Margin="0,0,2,0" ToolTip="Trang đầu">
                         <iconPacks:PackIconMaterial Kind="PageFirst" />
                     </Button>
-                    <Button x:Name="PrevPageButton" Click="PrevPage_Click" Style="{StaticResource ButtonOutline}" Width="27" Height="27" MinHeight="27" Padding="3" Margin="0,0,4,0" ToolTip="Trang trước">
+                    <Button x:Name="PrevPageButton" Click="PrevPage_Click" Style="{DynamicResource ButtonOutline}" Width="27" Height="27" MinHeight="27" Padding="3" Margin="0,0,4,0" ToolTip="Trang trước">
                         <iconPacks:PackIconMaterial Kind="ChevronLeft" />
                     </Button>
 
@@ -60,14 +60,14 @@
                                Margin="4,0,4,0"
                                Foreground="{DynamicResource MutedForegroundBrush}" />
 
-                    <Button x:Name="NextPageButton" Click="NextPage_Click" Style="{StaticResource ButtonOutline}" Width="27" Height="27" MinHeight="27" Padding="3" Margin="0,0,2,0" ToolTip="Trang sau">
+                    <Button x:Name="NextPageButton" Click="NextPage_Click" Style="{DynamicResource ButtonOutline}" Width="27" Height="27" MinHeight="27" Padding="3" Margin="0,0,2,0" ToolTip="Trang sau">
                         <iconPacks:PackIconMaterial Kind="ChevronRight" />
                     </Button>
-                    <Button x:Name="LastPageButton" Click="LastPage_Click" Style="{StaticResource ButtonOutline}" Width="27" Height="27" MinHeight="27" Padding="3" Margin="0,0,8,0" ToolTip="Trang cuối">
+                    <Button x:Name="LastPageButton" Click="LastPage_Click" Style="{DynamicResource ButtonOutline}" Width="27" Height="27" MinHeight="27" Padding="3" Margin="0,0,8,0" ToolTip="Trang cuối">
                         <iconPacks:PackIconMaterial Kind="PageLast" />
                     </Button>
 
-                    <Button Click="ZoomOut_Click" Style="{StaticResource ButtonOutline}" Width="27" Height="27" MinHeight="27" Padding="3" Margin="0,0,2,0" ToolTip="Thu nhỏ">
+                    <Button Click="ZoomOut_Click" Style="{DynamicResource ButtonOutline}" Width="27" Height="27" MinHeight="27" Padding="3" Margin="0,0,2,0" ToolTip="Thu nhỏ">
                         <iconPacks:PackIconMaterial Kind="MagnifyMinus" />
                     </Button>
                     <TextBlock x:Name="ZoomLevelText"
@@ -77,20 +77,20 @@
                                VerticalAlignment="Center"
                                FontSize="12"
                                Margin="2,0" />
-                    <Button Click="ZoomIn_Click" Style="{StaticResource ButtonOutline}" Width="27" Height="27" MinHeight="27" Padding="3" Margin="0,0,4,0" ToolTip="Phóng to">
+                    <Button Click="ZoomIn_Click" Style="{DynamicResource ButtonOutline}" Width="27" Height="27" MinHeight="27" Padding="3" Margin="0,0,4,0" ToolTip="Phóng to">
                         <iconPacks:PackIconMaterial Kind="MagnifyPlus" />
                     </Button>
-                    <Button Click="FitWidth_Click" Style="{StaticResource ButtonOutline}" Height="27" MinHeight="27" Padding="8,2" Margin="0,0,4,0" ToolTip="Vừa chiều rộng khung xem">
+                    <Button Click="FitWidth_Click" Style="{DynamicResource ButtonOutline}" Height="27" MinHeight="27" Padding="8,2" Margin="0,0,4,0" ToolTip="Vừa chiều rộng khung xem">
                         <TextBlock Text="Vừa rộng" />
                     </Button>
-                    <Button Click="FitPage_Click" Style="{StaticResource ButtonOutline}" Height="27" MinHeight="27" Padding="8,2" Margin="0,0,8,0" ToolTip="Vừa trọn một trang">
+                    <Button Click="FitPage_Click" Style="{DynamicResource ButtonOutline}" Height="27" MinHeight="27" Padding="8,2" Margin="0,0,8,0" ToolTip="Vừa trọn một trang">
                         <TextBlock Text="Vừa trang" />
                     </Button>
 
-                    <Button Click="RotateLeft_Click" Style="{StaticResource ButtonOutline}" Width="27" Height="27" MinHeight="27" Padding="3" Margin="0,0,2,0" ToolTip="Xoay trái 90°">
+                    <Button Click="RotateLeft_Click" Style="{DynamicResource ButtonOutline}" Width="27" Height="27" MinHeight="27" Padding="3" Margin="0,0,2,0" ToolTip="Xoay trái 90°">
                         <iconPacks:PackIconMaterial Kind="RotateLeft" />
                     </Button>
-                    <Button Click="RotateRight_Click" Style="{StaticResource ButtonOutline}" Width="27" Height="27" MinHeight="27" Padding="3" Margin="0,0,4,0" ToolTip="Xoay phải 90°">
+                    <Button Click="RotateRight_Click" Style="{DynamicResource ButtonOutline}" Width="27" Height="27" MinHeight="27" Padding="3" Margin="0,0,4,0" ToolTip="Xoay phải 90°">
                         <iconPacks:PackIconMaterial Kind="RotateRight" />
                     </Button>
                 </WrapPanel>
@@ -107,7 +107,7 @@
             <Border x:Name="ThumbnailsSidebar"
                     Grid.Column="0"
                     Width="156"
-                    Background="{DynamicResource CardBrush}"
+                    Background="{DynamicResource SidebarBrush}"
                     BorderBrush="{DynamicResource BorderBrush}"
                     BorderThickness="0,0,1,0"
                     Visibility="Collapsed">
@@ -124,7 +124,7 @@
                           AutomationProperties.Name="Trình xem tài liệu PDF"
                           HorizontalScrollBarVisibility="Auto"
                           VerticalScrollBarVisibility="Auto"
-                          Background="{DynamicResource BackgroundBrush}"
+                          Background="{DynamicResource PreviewSurfaceBrush}"
                           ScrollChanged="PagesScrollViewer_ScrollChanged"
                           PreviewMouseWheel="PagesScrollViewer_PreviewMouseWheel">
                 <StackPanel x:Name="PagesPanel"

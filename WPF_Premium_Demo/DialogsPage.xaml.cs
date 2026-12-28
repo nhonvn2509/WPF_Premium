@@ -105,9 +105,9 @@ public partial class DialogsPage : UserControl
         var kind = toastType switch
         {
             "Success" => ToastKind.Success,
-            "Warning" => ToastKind.Default,
+            "Warning" => ToastKind.Warning,
             "Error" => ToastKind.Destructive,
-            "Info" => ToastKind.Default,
+            "Info" => ToastKind.Info,
             _ => ToastKind.Default
         };
 
@@ -127,9 +127,10 @@ public partial class DialogsPage : UserControl
         var validateButton = new Button
         {
             Content = "Xác nhận",
-            Style = (Style)FindResource("ButtonPrimary"),
-            HorizontalAlignment = HorizontalAlignment.Left
+            HorizontalAlignment = HorizontalAlignment.Left,
+            Margin = new Thickness(0, 12, 0, 0)
         };
+        validateButton.SetResourceReference(FrameworkElement.StyleProperty, "ButtonPrimary");
         validateButton.Click += (_, _) =>
         {
             nameField.Error = string.IsNullOrWhiteSpace(nameInput.Text) ? "Vui lòng nhập tên dự án." : null;
@@ -139,7 +140,7 @@ public partial class DialogsPage : UserControl
 
             var isValid = new[] { nameField, emailField, countField }.All(f => !f.HasError);
             status.Text = isValid ? "Biểu mẫu hợp lệ." : "Vui lòng sửa các trường bị lỗi.";
-            status.Foreground = (Brush)FindResource(isValid ? "PrimaryBrush" : "DestructiveBrush");
+            status.SetResourceReference(TextBlock.ForegroundProperty, isValid ? "PrimaryBrush" : "DestructiveBrush");
         };
 
         var layout = new StackPanel();
@@ -155,9 +156,9 @@ public partial class DialogsPage : UserControl
         {
             Label = label,
             IsRequired = true,
-            Content = input,
-            Style = (Style)FindResource("Field")
+            Content = input
         };
+        field.SetResourceReference(FrameworkElement.StyleProperty, "Field");
         parent.Children.Add(field);
         return field;
     }

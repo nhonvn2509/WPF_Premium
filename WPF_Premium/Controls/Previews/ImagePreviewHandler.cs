@@ -159,27 +159,32 @@ internal sealed class ImagePreviewHandler : IFilePreviewHandler
             if (!enabled) CloseMagnifier();
         }
 
-        public void SetCheckerboard(bool enabled)
-        {
-            if (!enabled)
-            {
-                _imageHost.Background = Brushes.Transparent;
-                return;
-            }
+        private static readonly DrawingBrush CheckerboardBrush = CreateCheckerboardBrush();
 
+        private static DrawingBrush CreateCheckerboardBrush()
+        {
             var group = new DrawingGroup();
             group.Children.Add(new GeometryDrawing(Brushes.White, null, new RectangleGeometry(new Rect(0, 0, 16, 16))));
             var gray = new SolidColorBrush(Color.FromRgb(0xDC, 0xDF, 0xE4));
+            gray.Freeze();
             var rects = new GeometryGroup();
             rects.Children.Add(new RectangleGeometry(new Rect(0, 0, 8, 8)));
             rects.Children.Add(new RectangleGeometry(new Rect(8, 8, 8, 8)));
             group.Children.Add(new GeometryDrawing(gray, null, rects));
-            _imageHost.Background = new DrawingBrush(group)
+            group.Freeze();
+            var brush = new DrawingBrush(group)
             {
                 TileMode = TileMode.Tile,
                 Viewport = new Rect(0, 0, 16, 16),
                 ViewportUnits = BrushMappingMode.Absolute
             };
+            brush.Freeze();
+            return brush;
+        }
+
+        public void SetCheckerboard(bool enabled)
+        {
+            _imageHost.Background = enabled ? CheckerboardBrush : Brushes.Transparent;
         }
 
         private void ApplyScale()

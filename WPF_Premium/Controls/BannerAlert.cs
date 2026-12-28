@@ -20,6 +20,7 @@ public enum BannerAlertKind
 public sealed class BannerAlert : UserControl
 {
     private readonly Border _border;
+    private readonly Border _accentBar;
     private readonly PackIconMaterial _icon;
     private readonly TextBlock _titleText;
     private readonly TextBlock _messageText;
@@ -59,6 +60,13 @@ public sealed class BannerAlert : UserControl
 
     public BannerAlert()
     {
+        _accentBar = new Border
+        {
+            Width = 3,
+            CornerRadius = new CornerRadius(1.5),
+            Margin = new Thickness(0, 1, 10, 1)
+        };
+
         _icon = new PackIconMaterial
         {
             Width = 16,
@@ -120,24 +128,26 @@ public sealed class BannerAlert : UserControl
 
         var grid = new Grid();
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
+        grid.Children.Add(_accentBar);
+        Grid.SetColumn(_icon, 1);
         grid.Children.Add(_icon);
-        Grid.SetColumn(textStack, 1);
+        Grid.SetColumn(textStack, 2);
         grid.Children.Add(textStack);
-        Grid.SetColumn(_actionButton, 2);
+        Grid.SetColumn(_actionButton, 3);
         grid.Children.Add(_actionButton);
-        Grid.SetColumn(_closeButton, 3);
+        Grid.SetColumn(_closeButton, 4);
         grid.Children.Add(_closeButton);
 
         _border = new Border
         {
-            Padding = new Thickness(14, 10, 12, 10),
+            Padding = new Thickness(12, 10, 12, 10),
             Child = grid
         };
-        _border.SetResourceReference(Border.BackgroundProperty, "CardBrush");
         _border.SetResourceReference(Border.BorderThicknessProperty, "WpfPremium.SurfaceBorderThickness");
         _border.SetResourceReference(Border.CornerRadiusProperty, "WpfPremium.SurfaceCornerRadius");
 
@@ -232,16 +242,18 @@ public sealed class BannerAlert : UserControl
             _ => PackIconMaterialKind.InformationOutline
         };
 
-        var brushKey = Kind switch
+        var (accentKey, softBgKey, softBorderKey) = Kind switch
         {
-            BannerAlertKind.Success => Themes.WpfPremiumResourceKeys.SuccessBrush,
-            BannerAlertKind.Warning => Themes.WpfPremiumResourceKeys.WarningBrush,
-            BannerAlertKind.Destructive => Themes.WpfPremiumResourceKeys.DestructiveBrush,
-            _ => Themes.WpfPremiumResourceKeys.InfoBrush
+            BannerAlertKind.Success => (Themes.WpfPremiumResourceKeys.SuccessBrush, "SuccessSoftBrush", "SuccessBorderBrush"),
+            BannerAlertKind.Warning => (Themes.WpfPremiumResourceKeys.WarningBrush, "WarningSoftBrush", "WarningBorderBrush"),
+            BannerAlertKind.Destructive => (Themes.WpfPremiumResourceKeys.DestructiveBrush, "DestructiveSoftBrush", "DestructiveBorderBrush"),
+            _ => (Themes.WpfPremiumResourceKeys.InfoBrush, "InfoSoftBrush", "InfoBorderBrush")
         };
 
-        _icon.SetResourceReference(Control.ForegroundProperty, brushKey);
-        _border.SetResourceReference(Border.BorderBrushProperty, brushKey);
+        _accentBar.SetResourceReference(Border.BackgroundProperty, accentKey);
+        _icon.SetResourceReference(Control.ForegroundProperty, accentKey);
+        _border.SetResourceReference(Border.BackgroundProperty, softBgKey);
+        _border.SetResourceReference(Border.BorderBrushProperty, softBorderKey);
         if (CornerRadius is CornerRadius customRadius)
         {
             _border.CornerRadius = customRadius;

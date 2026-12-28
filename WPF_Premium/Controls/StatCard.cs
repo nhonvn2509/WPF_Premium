@@ -25,17 +25,41 @@ public sealed class StatCard : UserControl
     public static readonly DependencyProperty CornerRadiusProperty =
         DependencyProperty.Register(nameof(CornerRadius), typeof(CornerRadius?), typeof(StatCard), new PropertyMetadata(null, OnSurfaceChanged));
 
+    private static readonly DoubleAnimation ValueFadeAnimation = CreateFrozenAnimation(0, 1);
+    private static readonly DoubleAnimation ValueSlideAnimation = CreateFrozenAnimation(4, 0);
+
     private readonly Border _card;
     private readonly TextBlock _titleText;
     private readonly TextBlock _valueText;
+    private readonly TranslateTransform _valueTransform;
     private readonly TextBlock _descriptionText;
     private readonly TextBlock _trendText;
+
+    private static DoubleAnimation CreateFrozenAnimation(double from, double to)
+    {
+        var ease = new QuadraticEase { EasingMode = EasingMode.EaseOut };
+        ease.Freeze();
+        var animation = new DoubleAnimation(from, to, TimeSpan.FromMilliseconds(140))
+        {
+            EasingFunction = ease,
+            FillBehavior = FillBehavior.Stop
+        };
+        animation.Freeze();
+        return animation;
+    }
 
     public StatCard()
     {
         _titleText = new TextBlock { FontSize = 12 };
         _titleText.SetResourceReference(ForegroundProperty, Themes.WpfPremiumResourceKeys.MutedForegroundBrush);
-        _valueText = new TextBlock { FontSize = 28, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 8, 0, 4) };
+        _valueTransform = new TranslateTransform();
+        _valueText = new TextBlock
+        {
+            FontSize = 28,
+            FontWeight = FontWeights.SemiBold,
+            Margin = new Thickness(0, 8, 0, 4),
+            RenderTransform = _valueTransform
+        };
         _valueText.SetResourceReference(ForegroundProperty, Themes.WpfPremiumResourceKeys.ForegroundBrush);
         _descriptionText = new TextBlock { FontSize = 11, TextWrapping = TextWrapping.Wrap };
         _descriptionText.SetResourceReference(ForegroundProperty, Themes.WpfPremiumResourceKeys.MutedForegroundBrush);
@@ -135,26 +159,8 @@ public sealed class StatCard : UserControl
 
         if (animateValue)
         {
-            var duration = TimeSpan.FromMilliseconds(140);
-            _valueText.BeginAnimation(
-                UIElement.OpacityProperty,
-                new DoubleAnimation(0, 1, duration)
-                {
-                    EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut },
-                    FillBehavior = FillBehavior.Stop
-                },
-                HandoffBehavior.SnapshotAndReplace);
-
-            var translation = new TranslateTransform();
-            _valueText.RenderTransform = translation;
-            translation.BeginAnimation(
-                TranslateTransform.YProperty,
-                new DoubleAnimation(4, 0, duration)
-                {
-                    EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut },
-                    FillBehavior = FillBehavior.Stop
-                },
-                HandoffBehavior.SnapshotAndReplace);
+            _valueText.BeginAnimation(UIElement.OpacityProperty, ValueFadeAnimation, HandoffBehavior.SnapshotAndReplace);
+            _valueTransform.BeginAnimation(TranslateTransform.YProperty, ValueSlideAnimation, HandoffBehavior.SnapshotAndReplace);
         }
     }
 

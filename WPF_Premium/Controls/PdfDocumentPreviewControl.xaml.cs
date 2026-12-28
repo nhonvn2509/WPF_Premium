@@ -12,6 +12,16 @@ public partial class PdfDocumentPreviewControl : UserControl
 {
     private const double BasePageWidth = 820d;
     private byte[]? _pdfBytes;
+    private static readonly SolidColorBrush PageBorderBrush = CreateFrozenBrush(Color.FromRgb(0xC8, 0xCE, 0xD6));
+    private static readonly SolidColorBrush ThumbnailBorderBrush = CreateFrozenBrush(Color.FromRgb(0xD0, 0xD5, 0xDD));
+
+    private static SolidColorBrush CreateFrozenBrush(Color color)
+    {
+        var brush = new SolidColorBrush(color);
+        brush.Freeze();
+        return brush;
+    }
+
     private int _totalPages;
     private int _currentPage = 1;
     private double _zoom = 1.0;
@@ -111,7 +121,7 @@ public partial class PdfDocumentPreviewControl : UserControl
                 var border = new Border
                 {
                     Background = Brushes.White,
-                    BorderBrush = new SolidColorBrush(Color.FromRgb(0xC8, 0xCE, 0xD6)),
+                    BorderBrush = PageBorderBrush,
                     BorderThickness = new Thickness(1),
                     Margin = new Thickness(0, 0, 0, 14),
                     Padding = new Thickness(4),
@@ -131,7 +141,7 @@ public partial class PdfDocumentPreviewControl : UserControl
                 thumbStack.Children.Add(new Border
                 {
                     Background = Brushes.White,
-                    BorderBrush = new SolidColorBrush(Color.FromRgb(0xD0, 0xD5, 0xDD)),
+                    BorderBrush = ThumbnailBorderBrush,
                     BorderThickness = new Thickness(1),
                     Child = thumbImg
                 });
