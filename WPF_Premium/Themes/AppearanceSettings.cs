@@ -21,7 +21,7 @@ public sealed record AppearanceSettings(
     {
     }
 
-    public static AppearanceSettings Default { get; } = new("Segoe UI Variable, Segoe UI", 13.5, ComponentSize.Medium, WpfPremiumStyle.Default);
+    public static AppearanceSettings Default { get; } = new("Segoe UI Variable, Segoe UI", 14, ComponentSize.Medium, WpfPremiumStyle.Default);
 }
 
 public static class AppearanceSettingsManager
@@ -117,9 +117,9 @@ public static class AppearanceSettingsManager
 
         var dimensions = settings.ComponentSize switch
         {
-            ComponentSize.Small => new ComponentDimensions(28, new Thickness(10, 4, 10, 4), new CornerRadius(4), 12, 14, 36, 20, new CornerRadius(10), 14, 32),
-            ComponentSize.Medium => new ComponentDimensions(32, new Thickness(12, 6, 12, 6), new CornerRadius(6), 14, 16, 40, 22, new CornerRadius(11), 16, 36),
-            ComponentSize.Large => new ComponentDimensions(38, new Thickness(14, 8, 14, 8), new CornerRadius(8), 16, 18, 46, 26, new CornerRadius(13), 20, 42),
+            ComponentSize.Small => new ComponentDimensions(30, new Thickness(10, 5, 10, 5), new CornerRadius(6), 12, 14, 36, 20, new CornerRadius(10), 14, 34),
+            ComponentSize.Medium => new ComponentDimensions(36, new Thickness(14, 8, 14, 8), new CornerRadius(8), 14, 16, 42, 22, new CornerRadius(11), 16, 40),
+            ComponentSize.Large => new ComponentDimensions(40, new Thickness(16, 9, 16, 9), new CornerRadius(10), 16, 18, 48, 26, new CornerRadius(13), 20, 44),
             _ => throw new ArgumentOutOfRangeException(nameof(settings), "Unsupported component size.")
         };
 

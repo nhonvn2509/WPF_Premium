@@ -55,15 +55,30 @@ public partial class NotepadTextViewer : UserControl
                 await ShowTranslationPopupAsync(selected);
             }
         };
-        var decodeBase64 = new MenuItem { Header = "Giải mã Base64" };
-        decodeBase64.Click += async (_, _) =>
+        var decodeBase64 = new MenuItem { Header = "Giải mã Base64 thành" };
+        foreach (var (label, encodingKey) in new (string Label, string EncodingKey)[]
         {
-            var selected = Editor.SelectedText;
-            if (!string.IsNullOrWhiteSpace(selected))
+            ("Tự nhận dạng", "Auto"),
+            ("UTF-8", "UTF-8"),
+            ("UTF-16 LE", "UTF-16 LE"),
+            ("UTF-16 BE", "UTF-16 BE"),
+            ("ASCII", "ASCII"),
+            ("Windows-1252", "Windows-1252"),
+            ("ISO-8859-1", "ISO-8859-1"),
+            ("Hex", "Hex")
+        })
+        {
+            var formatItem = new MenuItem { Header = label };
+            formatItem.Click += async (_, _) =>
             {
-                await ShowBase64DecodePopupAsync(selected);
-            }
-        };
+                var selected = Editor.SelectedText;
+                if (!string.IsNullOrWhiteSpace(selected))
+                {
+                    await ShowBase64DecodePopupAsync(selected, encodingKey);
+                }
+            };
+            decodeBase64.Items.Add(formatItem);
+        }
         menu.Opened += (_, _) =>
         {
             translate.IsEnabled = !string.IsNullOrWhiteSpace(Editor.SelectedText);
@@ -102,23 +117,23 @@ public partial class NotepadTextViewer : UserControl
         }
     }
 
-    private async Task ShowBase64DecodePopupAsync(string selectedText)
+    private async Task ShowBase64DecodePopupAsync(string selectedText, string encodingKey = "Auto")
     {
         var requestId = Interlocked.Increment(ref _translationRequestId);
-        PopupTitleText.Text = "Giải mã Base64";
+        PopupTitleText.Text = encodingKey == "Auto" ? "Giải mã Base64" : $"Giải mã Base64 · {encodingKey}";
         CopyPopupResultButton.Content = "Sao chép kết quả";
         TranslationSourceText.Text = selectedText;
         TranslationResultText.Text = "Đang giải mã…";
         TranslationPopup.IsOpen = true;
 
-        var result = await Task.Run(() => DecodeBase64Text(selectedText));
+        var result = await Task.Run(() => DecodeBase64Text(selectedText, encodingKey));
         if (Volatile.Read(ref _translationRequestId) == requestId)
         {
             TranslationResultText.Text = result;
         }
     }
 
-    private static string DecodeBase64Text(string input)
+    private static string DecodeBase64Text(string input, string encodingKey = "Auto")
     {
         var value = input.Trim();
         var comma = value.IndexOf(',');
@@ -149,9 +164,34 @@ public partial class NotepadTextViewer : UserControl
             return "Không thể giải mã Base64: chuỗi không hợp lệ.";
         }
 
+        if (encodingKey == "Hex")
+        {
+            return FormatBinaryResult(bytes);
+        }
+
         Encoding encoding;
         var offset = 0;
-        if (bytes.AsSpan().StartsWith(Encoding.UTF8.Preamble))
+        if (encodingKey != "Auto")
+        {
+            encoding = encodingKey switch
+            {
+                "UTF-8" => new UTF8Encoding(false, true),
+                "UTF-16 LE" => new UnicodeEncoding(false, false, true),
+                "UTF-16 BE" => new UnicodeEncoding(true, false, true),
+                "ASCII" => Encoding.GetEncoding(20127, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback),
+                "Windows-1252" => Encoding.GetEncoding(1252, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback),
+                "ISO-8859-1" => Encoding.Latin1,
+                _ => new UTF8Encoding(false, true)
+            };
+            offset = encodingKey switch
+            {
+                "UTF-8" when bytes.AsSpan().StartsWith(Encoding.UTF8.Preamble) => Encoding.UTF8.Preamble.Length,
+                "UTF-16 LE" when bytes.AsSpan().StartsWith(Encoding.Unicode.Preamble) => Encoding.Unicode.Preamble.Length,
+                "UTF-16 BE" when bytes.AsSpan().StartsWith(Encoding.BigEndianUnicode.Preamble) => Encoding.BigEndianUnicode.Preamble.Length,
+                _ => 0
+            };
+        }
+        else if (bytes.AsSpan().StartsWith(Encoding.UTF8.Preamble))
         {
             encoding = new UTF8Encoding(false, true);
             offset = Encoding.UTF8.Preamble.Length;
@@ -178,14 +218,18 @@ public partial class NotepadTextViewer : UserControl
                 && character is not ('\r' or '\n' or '\t'));
             if (decoded.Contains('\0') || (decoded.Length > 0 && (long)controlCharacters * 20 > decoded.Length))
             {
-                return FormatBinaryResult(bytes);
+                return encodingKey == "Auto"
+                    ? FormatBinaryResult(bytes)
+                    : $"Dữ liệu không phù hợp với {encodingKey}. Hãy thử định dạng khác hoặc chọn Hex.";
             }
 
             return decoded.Length == 0 ? "Chuỗi Base64 hợp lệ nhưng không có dữ liệu." : decoded;
         }
         catch (DecoderFallbackException)
         {
-            return FormatBinaryResult(bytes);
+            return encodingKey == "Auto"
+                ? FormatBinaryResult(bytes)
+                : $"Không thể giải mã dữ liệu theo {encodingKey}. Hãy thử định dạng khác hoặc chọn Hex.";
         }
     }
 

@@ -80,9 +80,9 @@ public static class ThemeStyleManager
     {
         var dimensions = size switch
         {
-            ComponentSize.Small => new StyleDimensions(28, new Thickness(10, 4, 10, 4), 4, 8, 32, 1),
-            ComponentSize.Medium => new StyleDimensions(32, new Thickness(12, 6, 12, 6), 6, 10, 36, 1),
-            ComponentSize.Large => new StyleDimensions(38, new Thickness(14, 8, 14, 8), 8, 12, 42, 1),
+            ComponentSize.Small => new StyleDimensions(30, new Thickness(10, 5, 10, 5), 6, 10, 34, 1),
+            ComponentSize.Medium => new StyleDimensions(36, new Thickness(14, 8, 14, 8), 8, 12, 40, 1),
+            ComponentSize.Large => new StyleDimensions(40, new Thickness(16, 9, 16, 9), 10, 14, 44, 1),
             _ => throw new ArgumentOutOfRangeException(nameof(size), size, "Unsupported component size.")
         };
         var styled = style switch

@@ -126,14 +126,14 @@
 
     <FontFamily x:Key="WpfPremium.FontFamily">Segoe UI Variable, Segoe UI</FontFamily>
     <FontFamily x:Key="WpfPremium.MonoFontFamily">Cascadia Mono, Consolas, Courier New</FontFamily>
-    <sys:Double x:Key="WpfPremium.FontSize">13.5</sys:Double>
+    <sys:Double x:Key="WpfPremium.FontSize">14</sys:Double>
     <sys:Double x:Key="WpfPremium.SmallFontSize">12</sys:Double>
-    <sys:Double x:Key="WpfPremium.Heading1FontSize">22</sys:Double>
+    <sys:Double x:Key="WpfPremium.Heading1FontSize">24</sys:Double>
     <sys:Double x:Key="WpfPremium.Heading2FontSize">18</sys:Double>
     <sys:Double x:Key="WpfPremium.Heading3FontSize">15.5</sys:Double>
-    <sys:Double x:Key="WpfPremium.ControlMinHeight">32</sys:Double>
+    <sys:Double x:Key="WpfPremium.ControlMinHeight">36</sys:Double>
     <Thickness x:Key="WpfPremium.ControlPadding">12,6</Thickness>
-    <CornerRadius x:Key="WpfPremium.ControlCornerRadius">6</CornerRadius>
+    <CornerRadius x:Key="WpfPremium.ControlCornerRadius">8</CornerRadius>
     <CornerRadius x:Key="WpfPremium.SplitButtonMainCornerRadius">6,0,0,6</CornerRadius>
     <CornerRadius x:Key="WpfPremium.SplitButtonArrowCornerRadius">0,6,6,0</CornerRadius>
     <sys:Double x:Key="WpfPremium.IconSize">14</sys:Double>
@@ -143,7 +143,7 @@
     <CornerRadius x:Key="WpfPremium.SwitchCornerRadius">11</CornerRadius>
     <sys:Double x:Key="WpfPremium.SwitchThumbSize">16</sys:Double>
     <sys:Double x:Key="WpfPremium.TableRowHeight">36</sys:Double>
-    <CornerRadius x:Key="WpfPremium.SurfaceCornerRadius">10</CornerRadius>
+    <CornerRadius x:Key="WpfPremium.SurfaceCornerRadius">12</CornerRadius>
     <Thickness x:Key="WpfPremium.ControlBorderThickness">1</Thickness>
     <Thickness x:Key="WpfPremium.SurfaceBorderThickness">1</Thickness>
     <FontWeight x:Key="WpfPremium.FontWeight">Normal</FontWeight>
@@ -301,7 +301,7 @@
     </Style>
 
     <Style x:Key="WindowCaptionButton" TargetType="{x:Type Button}">
-        <Setter Property="Width" Value="44" />
+        <Setter Property="Width" Value="46" />
         <Setter Property="MinHeight" Value="0" />
         <Setter Property="VerticalAlignment" Value="Stretch" />
         <Setter Property="Padding" Value="0" />
@@ -362,7 +362,7 @@
         <Setter Property="FontSize" Value="{DynamicResource WpfPremium.FontSize}" />
         <Setter Property="shell:WindowChrome.WindowChrome">
             <Setter.Value>
-                <shell:WindowChrome CaptionHeight="38" ResizeBorderThickness="6"
+                <shell:WindowChrome CaptionHeight="44" ResizeBorderThickness="6"
                                     CornerRadius="0" NonClientFrameEdges="None"
                                     GlassFrameThickness="0" UseAeroCaptionButtons="False" />
             </Setter.Value>
@@ -429,8 +429,9 @@
                                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Stretch">
                                         <ContentPresenter x:Name="PART_TitleBarRightPresenter"
                                                           Content="{TemplateBinding TitleBarRightContent}"
+                                                          HorizontalAlignment="Right"
                                                           VerticalAlignment="Center"
-                                                          Margin="0,0,4,0"
+                                                          Margin="8,0,8,0"
                                                           shell:WindowChrome.IsHitTestVisibleInChrome="True" />
                                         <Button x:Name="PART_MinimizeButton" Style="{StaticResource WindowCaptionButton}"
                                                 AutomationProperties.Name="Thu nhỏ" ToolTip="Thu nhỏ">

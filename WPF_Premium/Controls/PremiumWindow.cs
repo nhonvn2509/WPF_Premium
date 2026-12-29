@@ -58,7 +58,7 @@ public class PremiumWindow : Window
         nameof(TitleBarHeight),
         typeof(double),
         typeof(PremiumWindow),
-        new PropertyMetadata(38d));
+        new PropertyMetadata(44d));
 
     public object? TitleBarLeftContent
     {

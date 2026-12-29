@@ -314,7 +314,8 @@ public sealed class Table : DataGrid
 
     private void Table_ScrollChanged(object sender, ScrollChangedEventArgs e)
     {
-        if (e.OriginalSource is ScrollViewer scrollViewer &&
+        if (e.VerticalChange > 0 &&
+            e.OriginalSource is ScrollViewer scrollViewer &&
             IsWithinPrefetchRange(scrollViewer))
         {
             _ = RequestMoreAsync(CancellationToken.None);
